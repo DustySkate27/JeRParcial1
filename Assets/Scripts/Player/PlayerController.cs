@@ -78,7 +78,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private void Start()
     {
         if (playerModel != null)
-            netRotation = playerModel.transform.eulerAngles.y;
+            netRotation = transform.eulerAngles.y;
 
         // Se ejecuta para TODOS los jugadores (antes del return de IsMine)
         UpdateUserName();
@@ -156,15 +156,14 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         Camera localCam = CameraManager.Local;
         if (localCam == null) return;
 
-        playerModel.transform.rotation = Quaternion.Euler(0f, localCam.transform.eulerAngles.y, 0f);
+        transform.rotation = Quaternion.Euler(0f, localCam.transform.eulerAngles.y, 0f);
     }
 
     // Jugadores remotos: suavizan la rotación recibida por red (no usa cámara)
     private void ApplyRemoteRotation()
     {
         Quaternion target = Quaternion.Euler(0f, netRotation, 0f);
-        playerModel.transform.rotation = Quaternion.RotateTowards(
-            playerModel.transform.rotation, target, remoteRotationSpeed * Time.deltaTime);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, remoteRotationSpeed * Time.deltaTime);
     }
 
     #endregion
@@ -246,7 +245,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         if (stream.IsWriting)
         {
             stream.SendNext(points);
-            stream.SendNext(playerModel != null ? playerModel.transform.eulerAngles.y : 0f);
+            stream.SendNext(playerModel != null ? transform.eulerAngles.y : 0f);
         }
         else
         {
