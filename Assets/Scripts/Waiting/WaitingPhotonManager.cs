@@ -5,6 +5,7 @@ using ExitGames.Client.Photon;
 using Photon.Realtime;
 using UnityEngine.SceneManagement;
 using WebSocketSharp;
+using ExitGames.Client.Photon.StructWrapping;
 
 public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 {
@@ -37,20 +38,13 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
                 }
                 else
                 {
-                    ModifyRoomMode(" ");
-                    wm.noMoreMinigames.SetActive(true);
+                    ModifyRoomMode(null);
                 }
             }
             else
             {
+                RefreshNoMoreMinigames();
                 wm.SpawnPlayer(GetPlayerID());
-                
-                PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object value);
-                string modeToPlay = (string)value;
-                if(modeToPlay.IsNullOrEmpty())
-                {
-                    wm.noMoreMinigames.SetActive(true);
-                }
             }
         }
         else
@@ -84,6 +78,14 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         PhotonNetwork.LoadLevel("GameScene");
     }
 
+    private void RefreshNoMoreMinigames()
+    {
+        string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
+            ? v as string : null;
+
+        wm.noMoreMinigames.SetActive(string.IsNullOrEmpty(mode));
+    }
+
     public GameObject ReturnSpawnedObject(string name, Vector3 position, Quaternion rotation)
     {
         return PhotonNetwork.Instantiate(name, position, rotation, group: 0);
@@ -114,6 +116,6 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnRoomPropertiesUpdate(Hashtable changed)
     {
-        Debug.Log($"[Sala] cambió: {changed.ToStringFull()}");
+        RefreshNoMoreMinigames();
     }
 }
