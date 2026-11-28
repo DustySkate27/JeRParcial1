@@ -23,12 +23,17 @@ public class LaserShot : MonoBehaviour
         }
     }
 
-    public void ActivateLaser()
+    public void ActivateLaser(Vector3 direction)
     {
+        direction.Normalize();
+
         line.gameObject.SetActive(true);
         act = true;
+        timeAlive = 0f;
+
+        line.useWorldSpace = true; 
         line.SetPosition(0, startPoint.position);
-        line.SetPosition(1, startPoint.position + startPoint.forward * distance);
+        line.SetPosition(1, startPoint.position + direction * distance);
     }
 
     private void DeactivateLaser()

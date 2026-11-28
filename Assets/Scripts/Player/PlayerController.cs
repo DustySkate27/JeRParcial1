@@ -229,13 +229,17 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     public void Attack()
     {
         counterCD = 0;
-        Debug.Log("Attack");
+
         if (!waitScene)
         {
-            photonView.RPC(nameof(Shot), RpcTarget.All);
+            Vector3 dir = CameraManager.Local != null ? CameraManager.Local.transform.forward : transform.forward;
+
+            photonView.RPC(nameof(Shot), RpcTarget.All, dir);
         }
+
         photonView.RPC(nameof(PlayAttackAnimation), RpcTarget.All);
     }
+
 
     private void AddPoint()
     {
@@ -267,9 +271,9 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     #region RPCMethods
 
     [PunRPC]
-    private void Shot()
+    private void Shot(Vector3 direction)
     {
-        laser.ActivateLaser();
+        laser.ActivateLaser(direction);
     }
 
     [PunRPC]
