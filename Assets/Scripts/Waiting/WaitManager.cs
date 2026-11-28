@@ -8,7 +8,6 @@ using UnityEngine;
 public class WaitManager : MonoBehaviourPun
 {
     [SerializeField] private WaitingPhotonManager phWait;
-    private List<string> modesToPlay = new List<string>(); 
     private List<string> possibleModes = new List<string> { "targetLaserMode", "parkourMode", "dodgeballMode" };
 
     [Header("Master Texts")]
@@ -40,26 +39,24 @@ public class WaitManager : MonoBehaviourPun
 
     public string RandomSelection()
     {
-        foreach(string s in possibleModes) //Esta accion se repite siempre, porque limpia los modos ya jugados.
+        var props = PhotonNetwork.CurrentRoom.CustomProperties;
+        var available = new List<string>();
+
+        foreach (string s in possibleModes)
         {
-            if(PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue(s, out object value))
-            {
-                if (!(bool)value)
-                {
-                    modesToPlay.Add(s);
-                }
-            }
+            // Si la clave no existe, se considera disponible
+            bool played = props.TryGetValue(s, out object v) && v is bool b && b;
+            if (!played)
+                available.Add(s);
         }
-        
-        if (modesToPlay.Count == 0)
+
+        if (available.Count == 0)
         {
+            Debug.Log("No quedan modos disponibles");
             return null;
         }
-        
-        int index = Random.Range(0, modesToPlay.Count);
 
-        Debug.Log(modesToPlay[index]);
-        return modesToPlay[index];
+        return available[Random.Range(0, available.Count)];
     }
 
     public void RoomReady()

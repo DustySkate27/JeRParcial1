@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using ExitGames.Client.Photon;
 using Photon.Realtime;
 using UnityEngine.SceneManagement;
+using WebSocketSharp;
 
 public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 {
@@ -30,7 +31,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
                 wm.SpawnPlayer(GetPlayerID());
                 PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "matchStarted", false } });
                 string modeToPlay = wm.RandomSelection();
-                if(modeToPlay != null)
+                if(!modeToPlay.IsNullOrEmpty())
                 {
                     ModifyRoomMode(modeToPlay);
                 }
@@ -45,7 +46,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
                 
                 PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object value);
                 string modeToPlay = (string)value;
-                if(modeToPlay == null)
+                if(modeToPlay.IsNullOrEmpty())
                 {
                     wm.noMoreMinigames.SetActive(true);
                 }
