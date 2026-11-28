@@ -51,7 +51,6 @@ public class WaitManager : MonoBehaviourPun
 
         if (available.Count == 0)
         {
-            Debug.Log("No quedan modos disponibles");
             return null;
         }
 

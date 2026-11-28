@@ -13,6 +13,7 @@ public class CameraManager : MonoBehaviourPunCallbacks
     [SerializeField] private float minPitch = -85f;
     [SerializeField] private float maxPitch = 85f;
 
+    private bool lookEnabled = true;
     private float pitch;
 
     public static Camera Local { get; private set; }
@@ -31,19 +32,18 @@ public class CameraManager : MonoBehaviourPunCallbacks
         }
 
         Local = playerCamera;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        ChangeState();
     }
 
     private void Update()
     {
+        if (!lookEnabled) return;
+
         float mouseX = Input.GetAxisRaw("Mouse X") * sensitivity;
         float mouseY = Input.GetAxisRaw("Mouse Y") * sensitivity;
 
-        // Horizontal (yaw): rota el cuerpo entero
         playerBody.Rotate(Vector3.up * mouseX);
 
-        // Vertical (pitch): rota solo la cámara, con límite para no dar la vuelta
         pitch -= mouseY;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
@@ -52,13 +52,12 @@ public class CameraManager : MonoBehaviourPunCallbacks
     public void ChangeState()
     {
         string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
-            ? v as string : null;
+        ? v as string : null;
 
-        if (string.IsNullOrEmpty(mode))
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
-        }
+        lookEnabled = !string.IsNullOrEmpty(mode);
+
+        Cursor.lockState = lookEnabled ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !lookEnabled;
     }
 
     private void OnDestroy()

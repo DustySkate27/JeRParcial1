@@ -9,6 +9,8 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 {
     [SerializeField] private WaitManager wm;
 
+    PlayerController localPlayer;
+
     public int PlayerCount => AmountOfPlayers();
 
     private void Start()
@@ -27,10 +29,10 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         {
             if (PhotonNetwork.IsMasterClient)
             {
-                wm.SpawnPlayer(GetPlayerID());
-                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "matchStarted", false } });
+                localPlayer = wm.SpawnPlayer(GetPlayerID());
                 string modeToPlay = wm.RandomSelection();
-                if(!modeToPlay.IsNullOrEmpty())
+                Debug.Log(modeToPlay);
+                if (!modeToPlay.IsNullOrEmpty())
                 {
                     ModifyRoomMode(modeToPlay);
                 }
@@ -38,11 +40,12 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
                 {
                     ModifyRoomMode(null);
                 }
+                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "matchStarted", false } });
             }
             else
             {
                 RefreshNoMoreMinigames();
-                wm.SpawnPlayer(GetPlayerID());
+                localPlayer = wm.SpawnPlayer(GetPlayerID());
             }
         }
         else
@@ -89,6 +92,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         if(string.IsNullOrEmpty(mode))
         {
             wm.noMoreMinigames.SetActive(true);
+            localPlayer.canMove = false;
         }
     }
 
