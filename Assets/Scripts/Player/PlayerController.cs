@@ -103,9 +103,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         counterCD += Time.deltaTime;
 
-        if (Input.GetMouseButtonDown(0) && counterCD > attackCD && gm.modeToPlay == "targetLaserMode")
+        if (waitScene == false)
         {
-            Attack();
+            if (Input.GetMouseButtonDown(0) && counterCD > attackCD && gm.modeToPlay == "targetLaserMode")
+            {
+                Attack();
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
