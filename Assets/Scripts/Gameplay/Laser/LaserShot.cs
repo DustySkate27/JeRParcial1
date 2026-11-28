@@ -1,7 +1,7 @@
 using Photon.Pun;
 using UnityEngine;
 
-public class LaserShot : MonoBehaviourPun
+public class LaserShot : MonoBehaviour
 {
     public LineRenderer line;
     public Transform startPoint;
@@ -13,7 +13,6 @@ public class LaserShot : MonoBehaviourPun
 
     void Update()
     {
-        if (!photonView.IsMine) return;
         if (act)
         {
             timeAlive += Time.deltaTime;
@@ -41,8 +40,6 @@ public class LaserShot : MonoBehaviourPun
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!photonView.IsMine) return;
-
         if ((wallDetectionLayer.value & (1 << other.gameObject.layer)) != 0)
         {
             Debug.Log(other.gameObject.name);
