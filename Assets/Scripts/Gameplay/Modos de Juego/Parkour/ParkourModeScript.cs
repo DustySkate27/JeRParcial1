@@ -122,10 +122,15 @@ public class ParkourMode : MiniGameMode
         Player p = PhotonNetwork.CurrentRoom.GetPlayer(actorNumber);
         string nick = p != null ? p.NickName : $"Player {actorNumber}";
 
-        resultLines.Add($"{position}. {nick}  +{points}  ({raceTime:F2}s)");
-        gm.parkourResultsText.text = string.Join("\n", resultLines);
+        string line = $"{position}. {nick}  +{points}  ({raceTime:F2}s)";
 
-        // Cada cliente suma los puntos solo a su propio jugador
+        // Resalta tu propia llegada (TMP soporta rich text)
+        if (actorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
+            line = $"<color=#FFD700>{line}</color>";
+
+        resultLines.Add(line);
+        gm.parkourResultsText.text = "<b>Arrival order</b>\n" + string.Join("\n", resultLines);
+
         if (actorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
         {
             int total = PhotonNetwork.LocalPlayer.CustomProperties.TryGetValue("points", out object cur) && cur is int c ? c : 0;
