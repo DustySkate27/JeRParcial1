@@ -84,6 +84,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         UpdateUserName();
 
         if (!photonView.IsMine) return;
+        userText.gameObject.SetActive(false);
     }
 
     // Update is called once per frame
