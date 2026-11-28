@@ -7,12 +7,13 @@ public class PlayerDataManager : MonoBehaviour
 {
     public static PlayerDataManager Instance { get; private set; }
 
-    private const string FileName = "playerdata.json";
-    private const int MinNameLength = 3;
-    private const int MaxNameLength = 16;
+    private const string FileName = "playerdata.dat";        // archivo encriptado
+    private const string LegacyFileName = "playerdata.json"; // archivo viejo sin encriptar (migración)
+    public const int MaxNameLength = 16;
 
     private PlayerData data;
     private string FilePath => Path.Combine(Application.persistentDataPath, FileName);
+    private string LegacyPath => Path.Combine(Application.persistentDataPath, LegacyFileName);
 
     public event Action<string> OnNameChanged;
     public event Action<MiniGame, int> OnWinsChanged;
@@ -50,12 +51,31 @@ public class PlayerDataManager : MonoBehaviour
         {
             if (File.Exists(FilePath))
             {
-                data = JsonUtility.FromJson<PlayerData>(File.ReadAllText(FilePath));
+                // Archivo encriptado: texto -> desencriptar -> JSON -> objeto
+                string encrypted = File.ReadAllText(FilePath);
+
+                if (SimpleEncryption.TryDecrypt(encrypted, out string json))
+                {
+                    data = JsonUtility.FromJson<PlayerData>(json);
+                }
+                else
+                {
+                    Debug.LogWarning("El archivo de datos está dañado o fue modificado. Se crea uno nuevo.");
+                }
+            }
+            else if (File.Exists(LegacyPath))
+            {
+                // Migración: había un JSON sin encriptar de la versión anterior
+                data = JsonUtility.FromJson<PlayerData>(File.ReadAllText(LegacyPath));
+                Save();
+                File.Delete(LegacyPath);
             }
         }
         catch (Exception e)
         {
-            Debug.LogWarning($"No se pudo leer el JSON, se crea uno nuevo: {e.Message}");
+            // JSON inválido (por ejemplo, archivo alterado): se descarta
+            Debug.LogWarning($"No se pudo leer los datos, se crea un archivo nuevo: {e.Message}");
+            data = null;
         }
 
         if (data == null)
@@ -74,11 +94,13 @@ public class PlayerDataManager : MonoBehaviour
     {
         try
         {
-            File.WriteAllText(FilePath, JsonUtility.ToJson(data, true));
+            // objeto -> JSON -> encriptar -> archivo
+            string json = JsonUtility.ToJson(data);
+            File.WriteAllText(FilePath, SimpleEncryption.Encrypt(json));
         }
         catch (Exception e)
         {
-            Debug.LogError($"No se pudo guardar el JSON: {e.Message}");
+            Debug.LogError($"No se pudo guardar los datos: {e.Message}");
         }
     }
 
@@ -92,15 +114,30 @@ public class PlayerDataManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Cambia el nombre, lo guarda y lo sincroniza con Photon (también si ya estás en una sala).
-    /// Devuelve false si el nombre no es válido.
+    /// Cambia el nombre, lo guarda (encriptado) y lo sincroniza con Photon (también si ya estás en una sala).
+    /// Devuelve false si el nombre no tiene ninguna letra ni número.
     /// </summary>
     public bool TrySetName(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName)) return false;
 
         newName = newName.Trim();
-        if (newName.Length < MinNameLength || newName.Length > MaxNameLength) return false;
+
+        // Debe contener al menos una letra o un número
+        bool hasLetterOrDigit = false;
+        foreach (char c in newName)
+        {
+            if (char.IsLetterOrDigit(c))
+            {
+                hasLetterOrDigit = true;
+                break;
+            }
+        }
+        if (!hasLetterOrDigit) return false;
+
+        if (newName.Length > MaxNameLength)
+            newName = newName.Substring(0, MaxNameLength);
+
         if (newName == data.playerName) return true;
 
         data.playerName = newName;
