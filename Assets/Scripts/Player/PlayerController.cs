@@ -135,7 +135,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     private void LateUpdate()
     {
-        if (cam == null) cam = Camera.main;
 
         // Rotación del modelo
         if (playerModel != null)
@@ -153,7 +152,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         // El nombre siempre mira a la cámara
         if (userText != null && cam != null)
         {
-            userText.transform.rotation = cam.transform.rotation;
             userText.transform.LookAt(transform.position);
         }
     }
