@@ -42,6 +42,13 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
             else
             {
                 wm.SpawnPlayer(GetPlayerID());
+                
+                PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object value);
+                string modeToPlay = (string)value;
+                if(modeToPlay == null)
+                {
+                    wm.noMoreMinigames.SetActive(true);
+                }
             }
         }
         else

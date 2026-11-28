@@ -43,8 +43,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private Camera cam;
 
     [Header("Laser")]
-    [SerializeField] private GameObject laser;
-    [SerializeField] private GameObject laserSpawn;
+    [SerializeField] private LaserShot laser;
     [SerializeField] private float attackCD;
 
     [Header("Animations")]
@@ -155,6 +154,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         if (userText != null && cam != null)
         {
             userText.transform.rotation = cam.transform.rotation;
+            userText.transform.LookAt(transform.position);
         }
     }
 
@@ -234,15 +234,10 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     public void Attack()
     {
         counterCD = 0;
+        Debug.Log("Attack");
         if (!waitScene)
         {
-            LaserMovement attack = phMan.ReturnSpawnedObject(laser.name, laserSpawn.transform.position, laserSpawn.transform.rotation).GetComponent<LaserMovement>();
-            attack.owner = this;
-        }
-        else
-        {
-            LaserMovement attack = phWait.ReturnSpawnedObject(laser.name, laserSpawn.transform.position, laserSpawn.transform.rotation).GetComponent<LaserMovement>();
-            attack.owner = this;
+            photonView.RPC(nameof(Shot), RpcTarget.All);
         }
         photonView.RPC(nameof(PlayAttackAnimation), RpcTarget.All);
     }
@@ -275,6 +270,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     }
 
     #region RPCMethods
+
+    [PunRPC]
+    private void Shot()
+    {
+        laser.ActivateLaser();
+    }
 
     [PunRPC]
     private void PlayerDeath(int id)
