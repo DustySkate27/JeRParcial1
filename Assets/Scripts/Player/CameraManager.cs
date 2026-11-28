@@ -1,7 +1,7 @@
+using ExitGames.Client.Photon;
 using Photon.Pun;
 using UnityEngine;
-
-public class CameraManager : MonoBehaviourPun
+public class CameraManager : MonoBehaviourPunCallbacks
 {
     [Header("Referencias")]
     [SerializeField] private Camera playerCamera;
@@ -49,9 +49,26 @@ public class CameraManager : MonoBehaviourPun
         playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
+    public void ChangeState()
+    {
+        string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
+            ? v as string : null;
+
+        if (string.IsNullOrEmpty(mode))
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+    }
+
     private void OnDestroy()
     {
         if (Local == playerCamera) Local = null;
     }
 
+
+    public override void OnRoomPropertiesUpdate(Hashtable changed)
+    {
+        ChangeState();
+    }
 }

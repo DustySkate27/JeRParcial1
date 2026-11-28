@@ -1,11 +1,9 @@
-using UnityEngine;
-using Photon.Pun;
-using System.Collections.Generic;
 using ExitGames.Client.Photon;
+using Photon.Pun;
 using Photon.Realtime;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 using WebSocketSharp;
-using ExitGames.Client.Photon.StructWrapping;
 
 public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 {
@@ -59,6 +57,10 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     public void ModifyRoomMode(string mode)
     {
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "modeToPlay", mode } });
+
+        if (mode.IsNullOrEmpty())
+            return;
+
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { mode, true } });
     }
 
@@ -83,7 +85,11 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
             ? v as string : null;
 
-        wm.noMoreMinigames.SetActive(string.IsNullOrEmpty(mode));
+        
+        if(string.IsNullOrEmpty(mode))
+        {
+            wm.noMoreMinigames.SetActive(true);
+        }
     }
 
     public GameObject ReturnSpawnedObject(string name, Vector3 position, Quaternion rotation)

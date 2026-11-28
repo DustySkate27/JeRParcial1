@@ -18,7 +18,6 @@ public class WaitManager : MonoBehaviourPun
     [Header("Player Related")]
     [SerializeField] private List<GameObject> playerPrefabs;
     [SerializeField] private List<GameObject> playerSpawners;
-
     public bool transitionReady = false;
 
     public PlayerController SpawnPlayer(int ID)
