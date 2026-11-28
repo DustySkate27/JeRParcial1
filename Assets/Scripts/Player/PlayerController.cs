@@ -35,7 +35,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     [Header("Render")]
     [SerializeField] private Renderer render;
     [SerializeField] private GameObject playerModel;
-    private float networkYaw; // Rotación Y del modelo recibida por red (jugadores remotos)
+    private float netRotation; // Rotación Y del modelo recibida por red (jugadores remotos)
     private const float remoteRotationSpeed = 720f; // grados/seg, solo para suavizar a los remotos
 
     [Header("Username")]
@@ -81,7 +81,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         cam = Camera.main;
 
         if (playerModel != null)
-            networkYaw = playerModel.transform.eulerAngles.y;
+            netRotation = playerModel.transform.eulerAngles.y;
 
         // Se ejecuta para TODOS los jugadores (antes del return de IsMine)
         UpdateUserName();
@@ -135,7 +135,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     private void LateUpdate()
     {
-
         // Rotación del modelo
         if (playerModel != null)
         {
@@ -161,15 +160,13 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     // Jugador local: el modelo mira al mismo lado que la cámara, al instante (solo eje Y)
     private void RotateModelToCamera()
     {
-        if (cam == null) return;
-
         playerModel.transform.rotation = Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f);
     }
 
     // Jugadores remotos: suavizan la rotación recibida por red
     private void ApplyRemoteRotation()
     {
-        Quaternion target = Quaternion.Euler(0f, networkYaw, 0f);
+        Quaternion target = Quaternion.Euler(0f, netRotation, 0f);
         playerModel.transform.rotation = Quaternion.RotateTowards(
             playerModel.transform.rotation, target, remoteRotationSpeed * Time.deltaTime);
     }
@@ -256,7 +253,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         else
         {
             points = (int)stream.ReceiveNext();
-            networkYaw = (float)stream.ReceiveNext();
+            netRotation = (float)stream.ReceiveNext();
         }
     }
 
