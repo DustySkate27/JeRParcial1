@@ -37,6 +37,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
                 }
                 else
                 {
+                    ModifyRoomMode(" ");
                     wm.noMoreMinigames.SetActive(true);
                 }
             }
