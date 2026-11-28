@@ -40,7 +40,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     [Header("Username")]
     [SerializeField] private TextMeshProUGUI userText;
-    private Camera cam;
 
     [Header("Laser")]
     [SerializeField] private LaserShot laser;
@@ -78,8 +77,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     private void Start()
     {
-        cam = Camera.main;
-
         if (playerModel != null)
             netRotation = playerModel.transform.eulerAngles.y;
 
@@ -135,25 +132,19 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     private void LateUpdate()
     {
-        if (!photonView.IsMine) return;
-
-        // Rotación del modelo
         if (playerModel != null)
         {
             if (photonView.IsMine)
-            {
                 RotateModelToCamera();
-            }
             else
-            {
                 ApplyRemoteRotation();
-            }
         }
 
-        // El nombre siempre mira a la cámara
-        if (userText != null && cam != null)
+        // El nickname mira a la cámara local (no se sincroniza, cada cliente lo calcula)
+        Camera localCam = CameraManager.Local;
+        if (userText != null && localCam != null)
         {
-            userText.transform.LookAt(transform.position);
+            userText.transform.forward = userText.transform.position - localCam.transform.position;
         }
     }
 
@@ -162,10 +153,13 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     // Jugador local: el modelo mira al mismo lado que la cámara, al instante (solo eje Y)
     private void RotateModelToCamera()
     {
-        playerModel.transform.rotation = Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f);
+        Camera localCam = CameraManager.Local;
+        if (localCam == null) return;
+
+        playerModel.transform.rotation = Quaternion.Euler(0f, localCam.transform.eulerAngles.y, 0f);
     }
 
-    // Jugadores remotos: suavizan la rotación recibida por red
+    // Jugadores remotos: suavizan la rotación recibida por red (no usa cámara)
     private void ApplyRemoteRotation()
     {
         Quaternion target = Quaternion.Euler(0f, netRotation, 0f);
@@ -197,14 +191,16 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     public void Move()
     {
+
+        Camera localCam = CameraManager.Local;
         // Como el objeto raíz ya no rota, el movimiento se calcula con la dirección de la cámara
         Vector3 forward = transform.forward;
         Vector3 right = transform.right;
 
-        if (cam != null)
+        if (localCam != null)
         {
-            forward = cam.transform.forward;
-            right = cam.transform.right;
+            forward = localCam.transform.forward;
+            right = localCam.transform.right;
             forward.y = 0f;
             right.y = 0f;
             forward.Normalize();

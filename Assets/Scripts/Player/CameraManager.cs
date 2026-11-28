@@ -15,20 +15,22 @@ public class CameraManager : MonoBehaviourPun
 
     private float pitch;
 
+    public static Camera Local { get; private set; }
+
     private void Start()
     {
         bool isLocal = photonView.IsMine;
 
-        // Solo el jugador local usa su cámara y listener
         playerCamera.enabled = isLocal;
         audioListener.enabled = isLocal;
 
         if (!isLocal)
         {
-            enabled = false; // los remotos no ejecutan Update
+            enabled = false;
             return;
         }
 
+        Local = playerCamera;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -46,4 +48,10 @@ public class CameraManager : MonoBehaviourPun
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
+
+    private void OnDestroy()
+    {
+        if (Local == playerCamera) Local = null;
+    }
+
 }
