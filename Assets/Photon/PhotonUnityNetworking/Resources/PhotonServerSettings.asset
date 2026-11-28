@@ -63,6 +63,10 @@ MonoBehaviour:
   - ActivateLaser
   - DeactivateLaser
   - Shot
+  - AnnounceFinish
+  - ReportFinish
+  - StartRace
+  - ModeMessage
   DisableAutoOpenWizard: 1
   ShowSettings: 0
   DevRegionSetOnce: 0

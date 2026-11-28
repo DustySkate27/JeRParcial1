@@ -91,7 +91,13 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     {
         if (!photonView.IsMine) return;
 
-        if (!canMove) return;
+        if (!canMove)
+        {
+            hMove = 0f;
+            vMove = 0f;
+            jump = false;
+            return;
+        }
 
         if (waitScene == true && Input.GetKeyDown(KeyCode.F))
         {
@@ -300,7 +306,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         if ((winZoneLayer.value & (1 << other.gameObject.layer)) != 0)
         {
-            gm.photonView.RPC(nameof(gm.PlayerWinsParkour), RpcTarget.All, ID);
+            (gm.CurrentMode as ParkourMode)?.LocalPlayerReachedGoal();
         }
 
         if ((deathZoneLayer.value & (1 << other.gameObject.layer)) != 0)

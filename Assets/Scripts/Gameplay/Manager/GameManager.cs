@@ -22,8 +22,11 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     private bool matchStarted;
 
     [Header("Parkour")]
-    public bool parkourWinner = false;
-    public int parkourWinnerID = -1;
+    public int parkourCountdown = 3;
+    public int[] parkourPoints = { 10, 7, 5, 3 };
+    public float parkourReturnDelay = 6f;
+    public TextMeshProUGUI parkourCountdownText;
+    public TextMeshProUGUI parkourResultsText;
 
     [Header("Dodgeball")]
 
@@ -31,29 +34,36 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     [SerializeField] public GameObject switchingMasterCanvas;
     [SerializeField] private TextMeshProUGUI winText;
 
+    private MiniGameMode currentMode;
+    public MiniGameMode CurrentMode => currentMode;
 
     public Dictionary<int, PlayerController> playersInMatch = new Dictionary<int, PlayerController>();
 
+    public void InitializeMode()
+    {
+        if (currentMode != null) return; // se crea una sola vez
+
+        switch (modeToPlay)
+        {
+            case "parkourMode": currentMode = new ParkourMode(this); break;
+        }
+
+        currentMode?.Begin();
+    }
+
     private void Update()
     {
+        currentMode?.Tick();
+
         if (!PhotonNetwork.IsMasterClient) return;
 
         if (matchStarted)
         {
             switch (modeToPlay)
             {
-                case "targetLaserMode":
-                    EndConditionTargetLasers();
-                    break;
-
-                case "parkourMode":
-                    if (!parkourWinner) return;
-                    EndConditionParkour();
-                    break;
-
-                case "dodgeballMode":
-                    EndConditionDodgeball();
-                    break;
+                case "targetLaserMode": EndConditionTargetLasers(); break;
+                case "parkourMode": break; // lo maneja ParkourMode
+                case "dodgeballMode": EndConditionDodgeball(); break;
             }
         }
     }
@@ -141,6 +151,11 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         }
     }
 
+    public void SendModeMessage(RpcTarget target, string id, object[] args)
+    {
+        photonView.RPC(nameof(ModeMessage), target, id, args);
+    }
+
     // Devuelve el minijuego actual según el modo de la sala
     private MiniGame GetCurrentMiniGame()
     {
@@ -155,12 +170,9 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     #region RPCMethods
 
     [PunRPC]
-    public void PlayerWinsParkour(int winnerID)
+    private void ModeMessage(string id, object[] args, PhotonMessageInfo info)
     {
-        if (parkourWinner) return; // solo cuenta el primero en llegar
-
-        parkourWinner = true;
-        parkourWinnerID = winnerID;
+        currentMode?.OnMessage(id, args, info);
     }
 
     [PunRPC]
@@ -193,11 +205,6 @@ public class GameManager : MonoBehaviourPun, IPunObservable
                 highestPoints = player.Value.points;
                 currentWinner = player.Key;
             }
-        }
-
-        if (modeToPlay == "parkourMode")
-        {
-            currentWinner = parkourWinnerID;
         }
 
         if (currentWinner == -1) return;

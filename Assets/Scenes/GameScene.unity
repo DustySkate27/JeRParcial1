@@ -902,8 +902,11 @@ MonoBehaviour:
   dodgeballModeSpawners: []
   matchDuration: 10
   currentTime: 0
-  parkourWinner: 0
-  parkourWinnerID: -1
+  parkourCountdown: 3
+  parkourPoints: 0a000000070000000500000003000000
+  parkourReturnDelay: 6
+  parkourCountdownText: {fileID: 872690741}
+  parkourResultsText: {fileID: 872690741}
   switchingMasterCanvas: {fileID: 1404947976}
   winText: {fileID: 872690741}
 --- !u!4 &623485505

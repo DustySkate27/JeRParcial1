@@ -31,6 +31,7 @@ public class GameplayPhotonManager : MonoBehaviourPunCallbacks
                 PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object value);
                 gm.modeToPlay = (string)value;
                 gm.SpawnPlayer(GetPlayerID());
+                gm.InitializeMode();
                 gm.StartMatch();
                 gm.currentTime = 0;
                 PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "matchStarted", true } });
@@ -40,6 +41,7 @@ public class GameplayPhotonManager : MonoBehaviourPunCallbacks
                 PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object value);
                 gm.modeToPlay = (string)value;
                 gm.SpawnPlayer(GetPlayerID());
+                gm.InitializeMode();
             }
         }
         else
@@ -93,6 +95,8 @@ public class GameplayPhotonManager : MonoBehaviourPunCallbacks
     public override void OnPlayerLeftRoom(Player otherPlayer)
     {
         base.OnPlayerLeftRoom(otherPlayer);
+
+        gm.CurrentMode?.OnPlayerLeft(otherPlayer);
 
         if (otherPlayer == PhotonNetwork.MasterClient || PhotonNetwork.MasterClient == null)
         {
