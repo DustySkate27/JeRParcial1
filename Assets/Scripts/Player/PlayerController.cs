@@ -135,6 +135,8 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     private void LateUpdate()
     {
+        if (!photonView.IsMine) return;
+
         // Rotación del modelo
         if (playerModel != null)
         {
