@@ -45,10 +45,8 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     [SerializeField] private LaserShot laser;
     [SerializeField] private float attackCD;
 
-    [Header("Animations")]
-    [SerializeField] private Animator[] playerAnimators;
+    private AnimationController animController;
 
-    private Animator activeAnimator;
     private float counterCD;
 
     public void InitializeWait(WaitingPhotonManager ph, WaitManager wm, int ID)
@@ -56,6 +54,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         if (!photonView.IsMine) return;
 
         rb = gameObject.GetComponent<Rigidbody>();
+
 
         phWait = ph;
         this.wm = wm;
@@ -244,10 +243,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
             photonView.RPC(nameof(Shot), RpcTarget.All, dir);
         }
 
-        photonView.RPC(nameof(PlayAttackAnimation), RpcTarget.All);
     }
-
-
     private void AddPoint()
     {
         rtPoints += Time.deltaTime;
@@ -291,16 +287,32 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         gm.SpawnPlayer(id);
     }
 
-    [PunRPC]
-    private void PlayAttackAnimation()
-    {
-        if (activeAnimator == null) return;
+    #endregion
+    #region Animation
 
-        activeAnimator.SetTrigger("Attack");
+    private void Awake()
+    {
+        animController = GetComponent<AnimationController>();
+        if (animController != null)
+            animController.OnExit("jump", () => animController.CrossFade("idle", 0.1f));
     }
 
-    #endregion
+    void PlayAttackAnimation()
+    {
+        if (animController != null)
+        {
+            //animController.CrossFade(, 0.1f);
+        }
+    }
+    void PlayJumpAnimation()
+    {
+        if (animController == null) return;
 
+        animController.CrossFade("jump", 0.1f);
+    }
+
+
+    #endregion
     private void OnTriggerEnter(Collider other)
     {
         if (!photonView.IsMine) return;

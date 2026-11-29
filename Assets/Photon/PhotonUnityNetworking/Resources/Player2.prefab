@@ -423,6 +423,7 @@ GameObject:
   - component: {fileID: 3582486160703761472}
   - component: {fileID: 1399924532134710313}
   - component: {fileID: 8027027230748801340}
+  - component: {fileID: 8380515911621182811}
   - component: {fileID: 4361239977830359258}
   - component: {fileID: 7511247052765346247}
   - component: {fileID: 9018810564250953315}
@@ -532,8 +533,6 @@ MonoBehaviour:
   userText: {fileID: 6038686186664777039}
   laser: {fileID: 8900009844167577269}
   attackCD: 0.2
-  playerAnimators:
-  - {fileID: 7342164373888705308}
 --- !u!114 &8027027230748801340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -552,6 +551,20 @@ MonoBehaviour:
   sensitivity: 2
   minPitch: -85
   maxPitch: 85
+--- !u!114 &8380515911621182811
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7021609782266911447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c43401d3435514409d87d56718d4702, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationController
+  animator: {fileID: 7342164373888705308}
+  animationData: {fileID: 0}
 --- !u!114 &4361239977830359258
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -603,6 +616,7 @@ MonoBehaviour:
   ObservedComponents:
   - {fileID: 1399924532134710313}
   - {fileID: 9018810564250953315}
+  - {fileID: 1639429922865198047}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
@@ -3073,6 +3087,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7342164373888705308}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1639429922865198047}
   m_SourcePrefab: {fileID: 100100000, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
 --- !u!137 &1834906776288222757 stripped
 SkinnedMeshRenderer:
@@ -3111,3 +3128,21 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1639429922865198047
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7657674441907034014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b8c4a61274f60b4ea5fb4299cfdbf14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonAnimatorView
+  ShowLayerWeightsInspector: 1
+  ShowParameterInspector: 1
+  m_SynchronizeParameters: []
+  m_SynchronizeLayers:
+  - SynchronizeType: 2
+    LayerIndex: 0

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6623228120182161631}
   - component: {fileID: 8695016413356754532}
   - component: {fileID: 1317275070010154205}
+  - component: {fileID: 8425447403428873370}
   - component: {fileID: 4958822643302795571}
   - component: {fileID: 7198181777933903013}
   - component: {fileID: 3483626252763768631}
@@ -122,8 +123,6 @@ MonoBehaviour:
   userText: {fileID: 3298867733564264437}
   laser: {fileID: 2871531584517360730}
   attackCD: 0.2
-  playerAnimators:
-  - {fileID: 5618733073322079348}
 --- !u!114 &1317275070010154205
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -142,6 +141,20 @@ MonoBehaviour:
   sensitivity: 2
   minPitch: -85
   maxPitch: 85
+--- !u!114 &8425447403428873370
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3640403116038480981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c43401d3435514409d87d56718d4702, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationController
+  animator: {fileID: 5618733073322079348}
+  animationData: {fileID: 11400000, guid: 1a404580077d0734c84d00285f934bc8, type: 2}
 --- !u!114 &4958822643302795571
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -193,6 +206,7 @@ MonoBehaviour:
   ObservedComponents:
   - {fileID: 8695016413356754532}
   - {fileID: 3483626252763768631}
+  - {fileID: 2796026016923101174}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
@@ -3073,6 +3087,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5618733073322079348}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2796026016923101174}
   m_SourcePrefab: {fileID: 100100000, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}
 --- !u!137 &256974395588708376 stripped
 SkinnedMeshRenderer:
@@ -3106,6 +3123,24 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2796026016923101174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8116497465483887011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b8c4a61274f60b4ea5fb4299cfdbf14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonAnimatorView
+  ShowLayerWeightsInspector: 1
+  ShowParameterInspector: 1
+  m_SynchronizeParameters: []
+  m_SynchronizeLayers:
+  - SynchronizeType: 2
+    LayerIndex: 0
 --- !u!4 &8928465277926431513 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f545625451eb5f64db3f8bbf8101a590, type: 3}

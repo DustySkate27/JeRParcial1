@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f835b5a4c266c54eb6431fd6727281c, type: 3}
+  m_Name: DuckAnimations
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationData
+  animations:
+  - name: idle
+    stateName: Duck-RIG-Armature|Duck_Idle
+    layer: 0
+    hash: -514859974
+  - name: attack
+    stateName: Duck-RIG-Armature|Attack
+    layer: 0
+    hash: -789376488
+  - name: chargeAttack
+    stateName: Duck-RIG-Armature|ChargeAttack
+    layer: 0
+    hash: 1694198092
+  - name: laserAttack
+    stateName: Duck-RIG-Armature|Duck_Attack
+    layer: 0
+    hash: 1639117249
+  - name: fall
+    stateName: Duck-RIG-Armature|Duck_Fall
+    layer: 0
+    hash: -969165277
+  - name: jump
+    stateName: Duck-RIG-Armature|Duck_Jump
+    layer: 0
+    hash: -1697091783
+  - name: run
+    stateName: Duck-RIG-Armature|Duck_Run
+    layer: 0
+    hash: -477471579
+  - name: runBall
+    stateName: Duck-RIG-Armature|Duck_Run_Ball
+    layer: 0
+    hash: 700975611
+  - name: struck
+    stateName: Duck-RIG-Armature|Duck_Struck
+    layer: 0
+    hash: 300418593
+  - name: windUpAttack
+    stateName: Duck-RIG-Armature|PrepareAttack
+    layer: 0
+    hash: -367395237
