@@ -148,6 +148,19 @@ public class AnimationController : MonoBehaviour
         OnExit(animationData.GetHash(animationName), callback);
     }
 
+    public void OnExitOnce(string animationName, Action callback)
+    {
+        int stateHash = animationData.GetHash(animationName);
+        Action oneShotCallback = null;
+        oneShotCallback = () =>
+        {
+            RemoveExitCallback(stateHash, oneShotCallback);
+            callback?.Invoke();
+        };
+
+        OnExit(stateHash, oneShotCallback);
+    }
+
     public void RemoveExitCallback(int stateHash, Action callback)
     {
         if (exitCallbacks.TryGetValue(stateHash, out var callbacks))

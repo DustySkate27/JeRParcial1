@@ -293,24 +293,33 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private void Awake()
     {
         animController = GetComponent<AnimationController>();
-        if (animController != null)
-            animController.OnExit("jump", () => animController.CrossFade("idle", 0.1f));
     }
 
-    void PlayAttackAnimation()
-    {
-        if (animController != null)
-        {
-            //animController.CrossFade(, 0.1f);
-        }
-    }
-    void PlayJumpAnimation()
+
+    private void PlayJumpAnimation() => PlayAnimationThen("jump", PlayFallAnimation);
+    private void PlayFallAnimation() => PlayAnimation("fall");
+    private void PlayPrepareAttackAnimation() => PlayAnimationThen("windUpAttack", PlayChargeAttackAnimation);
+    private void PlayChargeAttackAnimation() => PlayAnimation("chargeAttack");
+    private void PlayAttackAnimation() => PlayAnimationThen("attack", PlayIdleAnimation);
+    private void PlayStruckAnimation() => PlayAnimationThen("struck", PlayIdleAnimation);
+    private void PlayRunAnimation() => PlayAnimation("run");
+    private void PlayRunBallAnimation() => PlayAnimation("runBall");
+    private void PlayIdleAnimation() => PlayAnimation("idle");
+
+    private void PlayAnimationThen(string animationName, Action onExit)
     {
         if (animController == null) return;
 
-        animController.CrossFade("jump", 0.1f);
+        animController.OnExitOnce(animationName, onExit);
+        animController.CrossFade(animationName, 0.1f);
     }
 
+    private void PlayAnimation(string animationName)
+    {
+        if (animController == null) return;
+
+        animController.CrossFade(animationName, 0.1f);
+    }
 
     #endregion
     private void OnTriggerEnter(Collider other)
