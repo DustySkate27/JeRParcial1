@@ -49,8 +49,21 @@ public class CameraManager : MonoBehaviourPunCallbacks
         playerCamera.transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
     }
 
+    private bool spectator;
+
+    public void EnterSpectatorMode(Transform viewPoint)
+    {
+        if (!photonView.IsMine || viewPoint == null) return;
+        spectator = true;
+        lookEnabled = false;
+        playerCamera.transform.SetParent(null, true);
+        playerCamera.transform.SetPositionAndRotation(viewPoint.position, viewPoint.rotation);
+    }
+
     public void ChangeState()
     {
+        if (spectator) return;
+
         string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
         ? v as string : null;
 
@@ -63,6 +76,8 @@ public class CameraManager : MonoBehaviourPunCallbacks
     private void OnDestroy()
     {
         if (Local == playerCamera) Local = null;
+
+        if (spectator && playerCamera != null) Destroy(playerCamera.gameObject);
     }
 
 
