@@ -16,14 +16,47 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     [SerializeField] private List<GameObject> laserModeSpawners;
     [SerializeField] private List<GameObject> dodgeballModeSpawners;
 
-    [Header("Target Lasers Mode")]
+    [Header("Dodgeball")]
     [SerializeField] private float matchDuration; // la sigue usando Dodgeball
-    public float laserDuration = 30f;              // duración del minijuego de Láser (segundos)
-    public int[] laserPoints = { 10, 7, 5, 2 };
-    public float laserReturnDelay = 6f;
-    public TextMeshProUGUI laserResultsText;
     public float currentTime;
     private bool matchStarted;
+
+    [Header("Target Lasers Mode")]
+    [Header("Laser - Partida")]
+    public float laserDuration = 30f;
+    public int laserCountdown = 3;
+    public float laserReturnDelay = 6f;
+    public int[] laserPoints = { 10, 7, 5, 2 };      // puntos por posición final (van a "points")
+
+    [Header("Laser - Disparo")]
+    public float laserRange = 100f;
+    public LayerMask laserTargetMask;                 // layer de las dianas
+    public LayerMask laserObstacleMask;               // paredes/piso que bloquean el disparo (sin las dianas)
+    public float laserTieWindow = 0.1f;               // ventana de desempate en el Master (s)
+
+    [Header("Laser - Dianas privadas (solo las ve cada jugador)")]
+    public List<GameObject> laserPrivatePrefabs;   // índice = ID del jugador (mismo orden que playerPrefabs)
+    public List<Transform> laserPrivateSpawns;
+    public int laserPrivatePoints = 3;
+    public int laserPrivateMax = 2;
+    public float laserPrivateRespawn = 10f;
+
+    [Header("Laser - Dianas genéricas (todos, una por spawn)")]
+    public GameObject laserGenericPrefab;
+    public List<Transform> laserGenericSpawns;
+    public int laserGenericPoints = 1;
+    public float laserGenericRespawn = 3f;
+
+    [Header("Laser - Diana exclusiva (todos, 1 a la vez)")]
+    public GameObject laserExclusivePrefab;
+    public List<Transform> laserExclusiveSpawns;
+    public int laserExclusivePoints = 10;
+    public float laserExclusiveRespawn = 5f;
+
+    [Header("Laser - UI")]
+    public TextMeshProUGUI laserResultsText;
+    public TextMeshProUGUI laserTimerText;            // opcional
+    public TextMeshProUGUI laserScoreText;            // opcional
 
     [Header("Parkour")]
     public int parkourCountdown = 3;
@@ -32,7 +65,6 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     public TextMeshProUGUI parkourCountdownText;
     public TextMeshProUGUI parkourResultsText;
 
-    [Header("Dodgeball")]
 
     [Header("Canvas")]
     [SerializeField] public GameObject switchingMasterCanvas;
@@ -50,7 +82,7 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         switch (modeToPlay)
         {
             case "parkourMode": currentMode = new ParkourMode(this); break;
-            case "targetLaserMode": currentMode = new LaserMode(this); break;
+            case "targetLaserMode": currentMode = new LaserModeScript(this); break;
         }
 
         currentMode?.Begin();

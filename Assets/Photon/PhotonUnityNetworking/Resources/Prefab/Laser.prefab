@@ -189,8 +189,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LaserShot
   line: {fileID: -5779278740159746714}
   startPoint: {fileID: 1325218469791672108}
-  distance: 10
+  distance: 100
   act: 0
   wallDetectionLayer:
     serializedVersion: 2
     m_Bits: 64
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  debugHits: 0

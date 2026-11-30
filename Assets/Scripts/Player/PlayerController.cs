@@ -46,15 +46,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     [SerializeField] private LaserShot laser;
     [SerializeField] private float attackCD;
 
-    [Header("Hit feedback")]
-    [Tooltip("Material blanco sin iluminación (Unlit) que se usa para el parpadeo")]
-    [SerializeField] private Material hitFlashMaterial;
-    [SerializeField] private float hitFlashDuration = 0.1f;
-
-    private Renderer[] flashRenderers;
-    private Material[][] originalMaterials;
-    private Coroutine flashRoutine;
-
     private AnimationController animController;
 
     private float counterCD;
@@ -209,7 +200,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     public void Move()
     {
-
         Camera localCam = CameraManager.Local;
         // Como el objeto raíz ya no rota, el movimiento se calcula con la dirección de la cámara
         Vector3 forward = transform.forward;
@@ -232,12 +222,22 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         Vector3 velocity = moveDir * speed;
         velocity.y = rb.linearVelocity.y;
-
+        
         rb.linearVelocity = velocity;
+
+        if(velocity != Vector3.zero)
+        {
+            PlayRunAnimation();
+        }
+        else
+        {
+            PlayIdleAnimation();
+        }
     }
 
     public void Jump()
     {
+        PlayJumpAnimation();
         rb.AddForce(Vector3.up * jumpForces, ForceMode.Impulse);
         jump = false;
     }
@@ -246,27 +246,21 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     {
         counterCD = 0;
 
-        if (!waitScene)
-        {
-            Camera cam = CameraManager.Local;
-            Vector3 aimOrigin = cam != null ? cam.transform.position : transform.position;
-            Vector3 aimDir = cam != null ? cam.transform.forward : transform.forward;
+        if (waitScene) return;
 
-            // Solo el que dispara detecta el impacto y avisa al modo de juego
-            bool hitPlayer = laser.ResolveShot(aimOrigin, aimDir, this, out Vector3 shotDir, out PlayerController target);
+        Camera cam = CameraManager.Local;
+        Vector3 aimOrigin = cam != null ? cam.transform.position : transform.position;
+        Vector3 aimDir = cam != null ? cam.transform.forward : transform.forward;
 
-            if (hitPlayer)
-            {
-                (gm.CurrentMode as LaserMode)?.LocalPlayerHit();
+        // El modo hace el raycast y procesa el impacto; devuelve dónde termina el láser visual
+        Vector3 endPoint = aimOrigin + aimDir * 100f;
+        var laserMode = gm.CurrentMode as LaserModeScript;
+        if (laserMode != null)
+            endPoint = laserMode.LocalShoot(aimOrigin, aimDir);
 
-                // Feedback: el jugador golpeado parpadea en blanco en TODOS los clientes
-                target.photonView.RPC(nameof(HitFlash), RpcTarget.All);
-            }
-
-            photonView.RPC(nameof(Shot), RpcTarget.All, shotDir);
-        }
-
+        photonView.RPC(nameof(Shot), RpcTarget.All, endPoint);
     }
+
     private void AddPoint()
     {
         rtPoints += Time.deltaTime;
@@ -297,18 +291,9 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     #region RPCMethods
 
     [PunRPC]
-    private void Shot(Vector3 direction)
+    private void Shot(Vector3 endPoint)
     {
-        laser.ActivateLaser(direction);
-    }
-
-    [PunRPC]
-    private void HitFlash()
-    {
-        if (hitFlashMaterial == null || flashRenderers == null || flashRenderers.Length == 0) return;
-
-        if (flashRoutine != null) StopCoroutine(flashRoutine);
-        flashRoutine = StartCoroutine(HitFlashRoutine());
+        laser.ActivateLaser(endPoint);
     }
 
     [PunRPC]
@@ -321,66 +306,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     #endregion
 
-    #region Hit feedback
-
-    // Guarda los renderers del modelo y sus materiales originales (solo mallas, no el láser ni partículas)
-    private void CacheFlashRenderers()
-    {
-        GameObject root = playerModel != null ? playerModel : gameObject;
-        var list = new List<Renderer>();
-
-        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
-        {
-            if (r is MeshRenderer || r is SkinnedMeshRenderer)
-                list.Add(r);
-        }
-
-        flashRenderers = list.ToArray();
-        originalMaterials = new Material[flashRenderers.Length][];
-
-        for (int i = 0; i < flashRenderers.Length; i++)
-        {
-            originalMaterials[i] = flashRenderers[i].sharedMaterials;
-        }
-    }
-
-    private void SetFlash(bool on)
-    {
-        for (int i = 0; i < flashRenderers.Length; i++)
-        {
-            if (flashRenderers[i] == null) continue;
-
-            if (on)
-            {
-                var mats = new Material[originalMaterials[i].Length];
-                for (int m = 0; m < mats.Length; m++) mats[m] = hitFlashMaterial;
-                flashRenderers[i].sharedMaterials = mats;
-            }
-            else
-            {
-                flashRenderers[i].sharedMaterials = originalMaterials[i];
-            }
-        }
-    }
-
-    private IEnumerator HitFlashRoutine()
-    {
-        SetFlash(true);
-        yield return new WaitForSecondsRealtime(hitFlashDuration); // realtime: no queda blanco si se pausa el juego
-        SetFlash(false);
-        flashRoutine = null;
-    }
-
-    #endregion
-
     #region Animation
 
     private void Awake()
     {
         animController = GetComponent<AnimationController>();
-        CacheFlashRenderers();
     }
-
 
     private void PlayJumpAnimation() => PlayAnimationThen("jump", PlayFallAnimation);
     private void PlayFallAnimation() => PlayAnimation("fall");
@@ -408,6 +339,8 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     }
 
     #endregion
+
+
     private void OnTriggerEnter(Collider other)
     {
         if (!photonView.IsMine) return;
