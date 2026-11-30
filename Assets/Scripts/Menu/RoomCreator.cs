@@ -27,8 +27,8 @@ public class RoomCreator : MonoBehaviourPun
             { "password", roomPassword.text },
             { "matchStarted", false },
             { "modeToPlay", modeToPlay },
-            { "targetLaserMode", false },
-            { "parkourMode", false },
+            { "targetLaserMode", true },
+            { "parkourMode", true },
             { "dodgeballMode", false }
         };
 
