@@ -15,12 +15,24 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Portuguese (pt)
   m_GUID: b6b87820a197d214d8f71fc886a70426
   m_SerializeEntries:
+  - m_GUID: 20f2be7e18f72494288cc53918a09c24
+    m_Address: WaitingScene_pt
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-pt
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9fac4e3743a8711489a524d7b50d1f11
     m_Address: Menu Labels_pt
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-pt
     - Preload
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a780807781ad1d14187a48c5037975d9
+    m_Address: GameScene_pt
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-pt
     FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 515b797929136494b939e5363462a554, type: 2}

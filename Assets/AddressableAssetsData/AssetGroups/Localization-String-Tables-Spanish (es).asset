@@ -22,6 +22,18 @@ MonoBehaviour:
     - Locale-es
     - Preload
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c1e7fc63258ab4c44aceafce7b1fd8f4
+    m_Address: WaitingScene_es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db0aa6cd9c83575478134139ce0d8d35
+    m_Address: GameScene_es
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 1
   m_Settings: {fileID: 11400000, guid: 515b797929136494b939e5363462a554, type: 2}
   m_SchemaSet:

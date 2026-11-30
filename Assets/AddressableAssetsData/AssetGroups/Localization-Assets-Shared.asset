@@ -15,6 +15,16 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 14e9d0602ccf0154cbf83f0550d2a215
   m_SerializeEntries:
+  - m_GUID: 359c4a57c1bbe2e4285b4c0c77f7bd03
+    m_Address: Assets/Locales/GameScene Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4d28b962318faf84b836a8458c25f51f
+    m_Address: Assets/Locales/WaitingScene Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 51865f1aed8c4bf40af1156bfbcfacbf
     m_Address: Assets/Locales/Menu Labels Shared Data.asset
     m_ReadOnly: 1
