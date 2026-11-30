@@ -11,12 +11,12 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f3758f8f58fdef43803eb9be1df0608, type: 3}
   m_Name: PhotonServerSettings
-  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.ServerSettings
+  m_EditorClassIdentifier: 
   AppSettings:
-    AppIdRealtime: 955f77d6-c157-45c6-b040-42ad5e5a2b63
+    AppIdRealtime: 
     AppIdFusion: 
     AppIdChat: 
-    AppIdVoice: e874d36f-6e00-483b-a7e2-b46df7e36004
+    AppIdVoice: 
     AppIdVideo: 
     AppVersion: 
     UseNameServer: 1
@@ -35,52 +35,29 @@ MonoBehaviour:
   RunInBackground: 1
   StartInOfflineMode: 0
   RpcList:
-  - ClickRpc
-  - DestroyRpc
-  - AddCrown
-  - DestroyBullet
-  - DestroyCrown
-  - QuitCrown
-  - WinGame
-  - CancelGame
-  - PlayerQuitParty
-  - DestroyLaser
-  - ActiveShield
-  - DeactiveShield
-  - EndGame
-  - RegisterPlayer
-  - UnregisterPlayer
-  - RegisterCrown
-  - ColorForPlayer
-  - CrownDropped
-  - CrownPicked
-  - ActiveSpeed
-  - SpeedPrefab
-  - PauseGameRPC
-  - UnpauseGameRPC
-  - PlayerWinsParkour
-  - PlayerDeath
-  - PlayAttackAnimation
-  - ActivateLaser
-  - DeactivateLaser
-  - Shot
-  - AnnounceFinish
-  - ReportFinish
-  - StartRace
-  - ModeMessage
-  - HitFlash
   - CantHearYou
   - ChangeColour
   - HeresWhy
+  - ClickRpc
+  - DestroyRpc
+  - EndGame
+  - ModeMessage
+  - PauseGameRPC
+  - PlayerDeath
+  - RegisterPlayer
   - RPC_EndFlight
   - RPC_Grab
   - RPC_Release
   - RPC_Rest
-  - RpcPickUpObject
-  - RpcThrowObject
+  - Shot
   - SyncAnimation
+<<<<<<< Updated upstream
   - ApplyModeSync
   - RequestSync
+=======
+  - UnpauseGameRPC
+  - UnregisterPlayer
+>>>>>>> Stashed changes
   DisableAutoOpenWizard: 1
-  ShowSettings: 1
+  ShowSettings: 0
   DevRegionSetOnce: 0

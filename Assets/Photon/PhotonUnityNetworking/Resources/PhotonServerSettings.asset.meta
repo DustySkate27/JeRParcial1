@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 0b517e1dd9fe8114ab6b01c4088a86a7
+guid: dc7574bb918da014a98a116f6f4ab6d7
 NativeFormatImporter:
   externalObjects: {}
   mainObjectFileID: 11400000
@@ -10,6 +10,6 @@ AssetOrigin:
   serializedVersion: 1
   productId: 130518
   packageName: Photon Voice 2
-  packageVersion: 
+  packageVersion: 2.65
   assetPath: Assets/Photon/PhotonUnityNetworking/Resources/PhotonServerSettings.asset
-  uploadId: 0
+  uploadId: 1060776
