@@ -707,6 +707,7 @@ GameObject:
   m_Component:
   - component: {fileID: 133443183}
   - component: {fileID: 133443182}
+  - component: {fileID: 133443184}
   m_Layer: 0
   m_Name: VoiceManager
   m_TagString: Untagged
@@ -771,6 +772,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &133443184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 133443181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9daecf7aaea5cad44a807dafb4291731, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::VoiceManagerController
 --- !u!1 &133665774
 GameObject:
   m_ObjectHideFlags: 0
@@ -2704,7 +2717,6 @@ GameObject:
   m_Component:
   - component: {fileID: 736367619}
   - component: {fileID: 736367618}
-  - component: {fileID: 736367617}
   m_Layer: 0
   m_Name: VoiceLogger
   m_TagString: Untagged
@@ -2712,18 +2724,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &736367617
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 736367616}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9daecf7aaea5cad44a807dafb4291731, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VoiceManagerController
 --- !u!114 &736367618
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9513,5 +9513,5 @@ SceneRoots:
   - {fileID: 1806732487}
   - {fileID: 414772622}
   - {fileID: 133665775}
-  - {fileID: 133443183}
   - {fileID: 736367619}
+  - {fileID: 133443183}
