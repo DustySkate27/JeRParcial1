@@ -61,12 +61,19 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
             if (players[i] == PhotonNetwork.LocalPlayer)
                 return i;
         }
-        return 0; 
+        return 0;
     }
 
     public void GameStartConfirmed()
     {
         PhotonNetwork.LoadLevel("GameScene");
+    }
+
+    // Lo usa PlayerController cuando Photon le recrea el pato propio tras una reconexión
+    public void SetLocalPlayer(PlayerController player)
+    {
+        localPlayer = player;
+        RefreshNoMoreMinigames();
     }
 
     private void RefreshNoMoreMinigames()
@@ -97,7 +104,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         PlayerScores.ResetLocal();
         PhotonNetwork.AutomaticallySyncScene = false; // evita que PUN toque la sala al cambiar de escena
-        PhotonNetwork.LeaveRoom();                    // OnLeftRoom confirma cuando ya salió
+        PhotonNetwork.LeaveRoom(false);               // false = salir de verdad (no quedar inactivo esperando volver)
     }
 
     public override void OnLeftRoom()
@@ -109,13 +116,54 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     public override void OnDisconnected(DisconnectCause cause)
     {
         base.OnDisconnected(cause);
+
+        // Si ReconnectManager se encarga (reintento en curso o vuelta al menú), no se cambia de escena acá
+        if (ReconnectManager.HandlesDisconnect(cause)) return;
+
         SceneManager.LoadScene("MainMenuScene");
     }
+
+    #region Reconexión
+
+    // Solo se ejecuta al VOLVER tras una desconexión: la escena ya estaba cargada,
+    // así que el OnJoinedRoom normal (el del menú) no pasa por acá.
+    public override void OnJoinedRoom()
+    {
+        base.OnJoinedRoom();
+        StartCoroutine(RestoreAfterRejoin());
+    }
+
+    private System.Collections.IEnumerator RestoreAfterRejoin()
+    {
+        // Photon recrea los objetos de la sala (incluido el pato propio) poco después de entrar
+        yield return new WaitForSecondsRealtime(1.5f);
+
+        // Si por algún motivo el pato propio no volvió, se spawnea uno nuevo
+        if (!HasLocalPlayerObject())
+        {
+            localPlayer = wm.SpawnPlayer(GetPlayerID());
+        }
+
+        RefreshNoMoreMinigames();
+        wm.PlayerEnteredParty();
+    }
+
+    private bool HasLocalPlayerObject()
+    {
+        foreach (PlayerController p in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+        {
+            if (p.photonView.IsMine) return true;
+        }
+        return false;
+    }
+
+    #endregion
 
     public override void OnPlayerEnteredRoom(Player newPlayer)
     {
         base.OnPlayerEnteredRoom(newPlayer);
 
+        // También se llama cuando un jugador VUELVE tras una desconexión: reaparece en la tabla
         if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
 
         if (!PhotonNetwork.IsMasterClient) return;
@@ -127,9 +175,17 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         base.OnPlayerLeftRoom(otherPlayer);
 
+        // Con PlayerTtl se llama DOS veces: al caerse la conexión (puede volver) y al vencerse el tiempo
+        bool leftForGood = !PhotonNetwork.CurrentRoom.Players.ContainsKey(otherPlayer.ActorNumber);
+
+        // Los jugadores inactivos no se muestran en la tabla; si vuelven, reaparecen
         if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
 
         if (!PhotonNetwork.IsMasterClient) return;
+
+        // Como los objetos no se destruyen al desconectarse, se limpian cuando se fue definitivamente
+        if (leftForGood)
+            PhotonNetwork.DestroyPlayerObjects(otherPlayer);
 
         wm.PlayerEnteredParty();
     }

@@ -90,6 +90,7 @@ public class ParkourMode : MiniGameMode
         {
             case "start":
                 startTime = (double)args[0];
+                raceScheduled = true; // todos lo recuerdan: si cambia el Master, el nuevo no vuelve a largar
                 break;
 
             case "finish": // solo llega al Master
@@ -119,6 +120,9 @@ public class ParkourMode : MiniGameMode
 
     private void HandleAnnounce(int actorNumber, int position, int points, float raceTime)
     {
+        // Todos llevan el orden de llegada (por si el Master se cae y otro lo reemplaza)
+        if (!finishOrder.Contains(actorNumber)) finishOrder.Add(actorNumber);
+
         Player p = PhotonNetwork.CurrentRoom.GetPlayer(actorNumber);
         string nick = p != null ? p.NickName : $"Player {actorNumber}";
 
@@ -133,11 +137,23 @@ public class ParkourMode : MiniGameMode
 
         if (actorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
         {
-            PlayerScores.AddToLocal(points);
+            int total = PhotonNetwork.LocalPlayer.CustomProperties.TryGetValue("points", out object cur) && cur is int c ? c : 0;
+            PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { "points", total + points } });
 
             if (position == 1)
                 PlayerDataManager.Instance.AddWin(MiniGame.Parkour);
         }
+    }
+
+    // Estado que el Master le manda a quien vuelve tras una desconexión
+    public override object[] GetSyncState() => new object[] { startTime };
+
+    public override void ApplySyncState(object[] state)
+    {
+        if (state == null || state.Length == 0) return;
+
+        double t = (double)state[0];
+        if (t > 0) startTime = t;
     }
 
     public override void OnPlayerLeft(Player player)

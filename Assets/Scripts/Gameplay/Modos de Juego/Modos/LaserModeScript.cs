@@ -374,6 +374,7 @@ public class LaserModeScript : MiniGameMode
         {
             case "start": // args[0] = tiempo de servidor de la largada
                 startTime = (double)args[0];
+                startSent = true; // todos lo recuerdan: si cambia el Master, el nuevo no vuelve a largar
                 break;
 
             case "spawn": // [kind, slot, targetId]
@@ -399,9 +400,89 @@ public class LaserModeScript : MiniGameMode
         }
     }
 
+    // ---- Reconexión: estado que el Master le manda a quien vuelve ----
+    public override object[] GetSyncState()
+    {
+        var sc = new List<int>();
+        foreach (var kv in scores) { sc.Add(kv.Key); sc.Add(kv.Value); }
+
+        var sh = new List<int>();
+        foreach (var kv in masterShared) { sh.Add(kv.Key); sh.Add((int)kv.Value.kind); sh.Add(kv.Value.slot); }
+
+        return new object[] { startTime, endSent ? 1 : 0, sc.ToArray(), sh.ToArray() };
+    }
+
+    public override void ApplySyncState(object[] state)
+    {
+        if (state == null || state.Length < 4) return;
+
+        double t = (double)state[0];
+        if (t > 0) { startTime = t; startSent = true; }
+
+        bool masterEnded = (int)state[1] == 1;
+        int[] sc = (int[])state[2];
+        int[] sh = (int[])state[3];
+
+        // Tabla de puntos oficial
+        for (int i = 0; i + 1 < sc.Length; i += 2) scores[sc[i]] = sc[i + 1];
+        UpdateScoreUI();
+
+        // La partida terminó mientras no estaba: se le muestran los resultados
+        if (masterEnded)
+        {
+            if (!ended)
+            {
+                var args = new object[sc.Length];
+                for (int i = 0; i < sc.Length; i++) args[i] = sc[i];
+                HandleEnd(args);
+            }
+            return;
+        }
+
+        // Dianas compartidas: se igualan a las que existen en el Master
+        var keep = new HashSet<int>();
+        for (int i = 0; i + 2 < sh.Length; i += 3)
+        {
+            int id = sh[i];
+            keep.Add(id);
+
+            if (!sharedTargets.TryGetValue(id, out LaserTarget existing) || existing == null)
+                HandleSpawn((LaserTargetKind)sh[i + 1], sh[i + 2], id);
+        }
+
+        var stale = new List<int>();
+        foreach (var kv in sharedTargets)
+            if (!keep.Contains(kv.Key)) stale.Add(kv.Key);
+
+        foreach (int id in stale)
+        {
+            if (sharedTargets[id] != null) Object.Destroy(sharedTargets[id].gameObject);
+            sharedTargets.Remove(id);
+        }
+    }
+
+    private void RemovePendingRespawn(LaserTargetKind kind, int slot)
+    {
+        for (int i = 0; i < respawns.Count; i++)
+        {
+            bool sameKind = respawns[i].kind == kind;
+            bool sameSlot = kind == LaserTargetKind.Exclusive || respawns[i].slot == slot;
+
+            if (sameKind && sameSlot) { respawns.RemoveAt(i); return; }
+        }
+    }
+
     private void HandleSpawn(LaserTargetKind kind, int slot, int id)
     {
         if (ended) return;
+
+        // Todos los clientes llevan el registro de las dianas compartidas: si el Master se cae,
+        // el que lo reemplaza sigue desde acá sin duplicar nada
+        sharedInit = true;
+        nextTargetId = Mathf.Max(nextTargetId, id + 1);
+        masterShared[id] = new SharedInfo { kind = kind, slot = slot };
+        if (kind == LaserTargetKind.Exclusive) lastExclusiveSlot = slot;
+        if (!PhotonNetwork.IsMasterClient) RemovePendingRespawn(kind, slot);
 
         GameObject prefab = kind == LaserTargetKind.Exclusive ? gm.laserExclusivePrefab : gm.laserGenericPrefab;
         List<Transform> spawns = kind == LaserTargetKind.Exclusive ? gm.laserExclusiveSpawns : gm.laserGenericSpawns;
@@ -419,6 +500,20 @@ public class LaserModeScript : MiniGameMode
             if (t != null) Object.Destroy(t.gameObject);
         }
 
+        // Los clientes que no son Master llevan el mismo registro (por si les toca reemplazarlo)
+        if (!PhotonNetwork.IsMasterClient && masterShared.TryGetValue(targetId, out SharedInfo resolvedInfo))
+        {
+            masterShared.Remove(targetId);
+
+            bool exclusive = resolvedInfo.kind == LaserTargetKind.Exclusive;
+            respawns.Add(new Respawn
+            {
+                time = PhotonNetwork.Time + (exclusive ? gm.laserExclusiveRespawn : gm.laserGenericRespawn),
+                kind = resolvedInfo.kind,
+                slot = exclusive ? -1 : resolvedInfo.slot
+            });
+        }
+
         if (!ended) AddScore(winnerActor, points);
     }
 
@@ -432,6 +527,7 @@ public class LaserModeScript : MiniGameMode
     {
         if (ended) return;
         ended = true;
+        endSent = true; // todos lo recuerdan (si cambia el Master no vuelve a terminar la partida)
 
         DestroyAllTargets();
 

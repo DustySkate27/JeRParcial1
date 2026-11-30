@@ -16,6 +16,7 @@ public class DodgeballMode : MiniGameMode
     private bool startSent;
     private bool endSent;
     private readonly List<int> eliminationOrder = new List<int>(); // ActorNumbers, el primero eliminado va primero
+    private int[] endRanking;                                      // ranking final (todos lo guardan, por si cambia el Master)
 
     public DodgeballMode(GameManager gm) : base(gm) { }
 
@@ -178,6 +179,7 @@ public class DodgeballMode : MiniGameMode
         {
             case "start": // args[0] = tiempo de servidor de la largada
                 startTime = (double)args[0];
+                startSent = true; // todos lo recuerdan: si cambia el Master, el nuevo no vuelve a largar ni a spawnear pelotas
                 break;
 
             case "grab": // solo Master. args[0] = viewID de la pelota
@@ -287,9 +289,39 @@ public class DodgeballMode : MiniGameMode
         MasterEliminate(player.ActorNumber);
     }
 
+    // ---- Reconexión: estado que el Master le manda a quien vuelve ----
+    public override object[] GetSyncState()
+    {
+        return new object[] { startTime, eliminationOrder.ToArray(), endRanking ?? new int[0] };
+    }
+
+    public override void ApplySyncState(object[] state)
+    {
+        if (state == null || state.Length < 3) return;
+
+        double t = (double)state[0];
+        if (t > 0) { startTime = t; startSent = true; }
+
+        // Los objetos de los jugadores se recrearon al volver: se reaplican las eliminaciones
+        foreach (int actor in (int[])state[1])
+            HandleEliminated(actor);
+
+        // La partida terminó mientras no estaba: se le muestran los resultados
+        int[] rank = (int[])state[2];
+        if (rank.Length > 0 && !ended)
+        {
+            var args = new object[rank.Length];
+            for (int i = 0; i < rank.Length; i++) args[i] = rank[i];
+            HandleEnd(args);
+        }
+    }
+
     // ---- Todos los clientes ----
     private void HandleEliminated(int actor)
     {
+        // Todos llevan el registro (por si el Master se cae y otro lo reemplaza)
+        if (!eliminationOrder.Contains(actor)) eliminationOrder.Add(actor);
+
         FindPlayerByActor(actor)?.SetEliminated(gm.dodgeballSpectatorPoint);
     }
 
@@ -300,6 +332,9 @@ public class DodgeballMode : MiniGameMode
 
         var ranking = new List<int>();
         foreach (object o in args) ranking.Add((int)o);
+
+        endSent = true;
+        endRanking = ranking.ToArray();
 
         ShowResults(ranking);
     }

@@ -79,6 +79,8 @@ MonoBehaviour:
   - RpcPickUpObject
   - RpcThrowObject
   - SyncAnimation
+  - ApplyModeSync
+  - RequestSync
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 0

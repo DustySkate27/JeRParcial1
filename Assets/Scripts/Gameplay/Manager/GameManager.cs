@@ -1,4 +1,5 @@
 using Photon.Pun;
+using Photon.Realtime;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
@@ -219,6 +220,34 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         photonView.RPC(nameof(ModeMessage), target, id, args);
     }
 
+    // Master -> jugador que volvió: le manda el estado del modo de juego para que retome la partida
+    public void SendModeSyncTo(Player target)
+    {
+        object[] state = currentMode?.GetSyncState();
+        if (state == null) return;
+
+        photonView.RPC(nameof(ApplyModeSync), target, new object[] { state });
+    }
+
+    // Jugador que volvió -> Master: pide el estado actual del modo de juego
+    public void RequestModeSync()
+    {
+        photonView.RPC(nameof(RequestSync), RpcTarget.MasterClient);
+    }
+
+    // Photon recrea los objetos tras volver: se reconstruye la lista de jugadores de la partida
+    public void RebuildPlayersInMatch()
+    {
+        playersInMatch.Clear();
+
+        Player[] list = PhotonNetwork.PlayerList;
+        foreach (PlayerController pc in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+        {
+            int id = System.Array.IndexOf(list, pc.photonView.Owner);
+            if (id >= 0) playersInMatch[id] = pc;
+        }
+    }
+
     // Devuelve el minijuego actual según el modo de la sala
     private MiniGame GetCurrentMiniGame()
     {
@@ -236,6 +265,18 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     private void ModeMessage(string id, object[] args, PhotonMessageInfo info)
     {
         currentMode?.OnMessage(id, args, info);
+    }
+
+    [PunRPC]
+    private void RequestSync(PhotonMessageInfo info)
+    {
+        SendModeSyncTo(info.Sender);
+    }
+
+    [PunRPC]
+    private void ApplyModeSync(object[] state)
+    {
+        currentMode?.ApplySyncState(state);
     }
 
     [PunRPC]
