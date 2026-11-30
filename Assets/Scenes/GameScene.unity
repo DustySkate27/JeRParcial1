@@ -3000,6 +3000,8 @@ MonoBehaviour:
   - {fileID: 1045604164}
   - {fileID: 1368688503}
   - {fileID: 583431181}
+  matchDuration: 10
+  currentTime: 0
   dodgeballCountdown: 5
   dodgeballPoints: 04000000030000000200000001000000
   dodgeballReturnDelay: 6
@@ -3011,7 +3013,7 @@ MonoBehaviour:
   - {fileID: 1130164147}
   dodgeballBallsPerPlayer: 5
   dodgeballBallSpacing: 1.5
-  dodgeballThrowSpeed: 18
+  dodgeballThrowSpeed: 30
   dodgeballHoldOffset: {x: 0.6, y: 0.9, z: 0.4}
   dodgeballGrabDistance: 3
   dodgeballGrabRange: 3
@@ -3025,9 +3027,7 @@ MonoBehaviour:
   dodgeballFallY: -10
   dodgeballSpectatorPoint: {fileID: 1203045267}
   dodgeballCountdownText: {fileID: 1156749495}
-  dodgeballResultsText: {fileID: 2039393055}
-  matchDuration: 10
-  currentTime: 0
+  dodgeballResultsText: {fileID: 1370638974}
   laserDuration: 30
   laserCountdown: 3
   laserReturnDelay: 6
@@ -12859,6 +12859,7 @@ Transform:
   - {fileID: 2069429339}
   - {fileID: 259519780}
   - {fileID: 304615115}
+  - {fileID: 7331564444646667515}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2117154044
@@ -13283,12 +13284,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7995335918896295489}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 169.82, y: 27.35, z: 127.78}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 22.269424, y: -0.060350418, z: 13.05864}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 2095550585}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7995335918896295489
 GameObject:
@@ -13435,7 +13436,6 @@ SceneRoots:
   - {fileID: 1947064361}
   - {fileID: 1846251871}
   - {fileID: 1691029615}
-  - {fileID: 7331564444646667515}
   - {fileID: 914778411}
   - {fileID: 416296263}
   - {fileID: 1203045267}
