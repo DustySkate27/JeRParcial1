@@ -462,6 +462,7 @@ GameObject:
   - component: {fileID: 2479634585849246004}
   - component: {fileID: 4475655191518193936}
   - component: {fileID: 2993063330138247533}
+  - component: {fileID: 133781374587430208}
   m_Layer: 7
   m_Name: Player1
   m_TagString: Untagged
@@ -828,6 +829,18 @@ MonoBehaviour:
     Max: 1000
     SpeedUpPerc: 5
   restartOnDeviceChange: 1
+--- !u!114 &133781374587430208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9023047242468333407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 126494ae2a10a34499272ed97a6c9f5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonVoice.PUN::Photon.Voice.PUN.PhotonVoiceView
 --- !u!1001 &1634555683209107749
 PrefabInstance:
   m_ObjectHideFlags: 0

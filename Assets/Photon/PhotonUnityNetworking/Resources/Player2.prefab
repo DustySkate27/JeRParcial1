@@ -430,6 +430,7 @@ GameObject:
   - component: {fileID: 4414142342258754891}
   - component: {fileID: 7382711421354268828}
   - component: {fileID: 6483207324789842998}
+  - component: {fileID: 1322028737037378580}
   m_Layer: 7
   m_Name: Player2
   m_TagString: Untagged
@@ -797,6 +798,18 @@ MonoBehaviour:
   useOnAudioFilterRead: 0
   useMicrophoneTypeFallback: 1
   recordWhenJoined: 1
+--- !u!114 &1322028737037378580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7021609782266911447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 126494ae2a10a34499272ed97a6c9f5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonVoice.PUN::Photon.Voice.PUN.PhotonVoiceView
 --- !u!1 &8461060729131027474
 GameObject:
   m_ObjectHideFlags: 0
