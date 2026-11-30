@@ -12730,7 +12730,7 @@ GameObject:
   - component: {fileID: 7331564444646667515}
   - component: {fileID: 5913552392791751518}
   - component: {fileID: 8499945990790549396}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Pista
   m_TagString: Untagged
   m_Icon: {fileID: 0}
