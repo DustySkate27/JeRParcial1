@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using Photon.Pun;
 using Unity.Services.Authentication;
 using Unity.Services.Core;
+using Unity.Services.Core.Environments;
 using Unity.Services.RemoteConfig;
 using UnityEngine;
 
@@ -10,11 +11,18 @@ public static class RemoteBalance
     public const string ConfigKey = "balance";   // clave en Remote Config
     public const string RoomKey = "balance";     // clave en las propiedades de la sala
 
+    // En el editor y en builds de desarrollo usa "development", si no "production"
+
     private struct UserAttributes { }
     private struct AppAttributes { }
 
     // JSON descargado por este cliente (vacío si falló o no hay internet)
     public static string LocalJson { get; private set; } = "";
+
+    // Nombre exacto del environment en el dashboard (minúsculas, sin espacios)
+    private const string DevEnvironment = "parcial2";
+    private static string EnvironmentName =>
+        (Application.isEditor || Debug.isDebugBuild) ? DevEnvironment : "production";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static async void Bootstrap()
@@ -27,22 +35,42 @@ public static class RemoteBalance
         try
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
-                await UnityServices.InitializeAsync();
+            {
+                var options = new InitializationOptions().SetEnvironmentName(EnvironmentName);
+                await UnityServices.InitializeAsync(options);
+            }
 
             if (!AuthenticationService.Instance.IsSignedIn)
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
 
-            var tcs = new TaskCompletionSource<bool>();
-            void OnFetched(ConfigResponse r) { tcs.TrySetResult(true); }
+            var tcs = new TaskCompletionSource<ConfigResponse>();
+            void OnFetched(ConfigResponse r) { tcs.TrySetResult(r); }
 
             RemoteConfigService.Instance.FetchCompleted += OnFetched;
             RemoteConfigService.Instance.FetchConfigs(new UserAttributes(), new AppAttributes());
 
-            // Si tarda más de 5 s, seguimos con los valores locales
-            await Task.WhenAny(tcs.Task, Task.Delay(5000));
+            Task done = await Task.WhenAny(tcs.Task, Task.Delay(5000));
             RemoteConfigService.Instance.FetchCompleted -= OnFetched;
 
-            LocalJson = RemoteConfigService.Instance.appConfig.GetJson(ConfigKey, "");
+            if (done != tcs.Task)
+            {
+                Debug.LogWarning("[RemoteBalance] TIMEOUT: el fetch no respondió en 5 s");
+            }
+            else
+            {
+                var r = tcs.Task.Result;
+                Debug.Log($"[RemoteBalance] env='{EnvironmentName}', status={r.status}, origen={r.requestOrigin}");
+            }
+
+            var keys = RemoteConfigService.Instance.appConfig.GetKeys();
+            Debug.Log($"[RemoteBalance] claves recibidas ({keys.Length}): {string.Join(", ", keys)}");
+
+            // GetJson, y si viene vacío, GetString (por si la clave se creó como String)
+            string json = RemoteConfigService.Instance.appConfig.GetJson(ConfigKey, "");
+            if (string.IsNullOrEmpty(json))
+                json = RemoteConfigService.Instance.appConfig.GetString(ConfigKey, "");
+
+            LocalJson = json;
             Debug.Log($"[RemoteBalance] json='{LocalJson}'");
         }
         catch (System.Exception e)
