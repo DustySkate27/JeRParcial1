@@ -75,10 +75,12 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         bool noMore = string.IsNullOrEmpty(mode);
         wm.noMoreMinigames.SetActive(noMore);
 
-        if (!noMore) return;
+        if (localPlayer != null)
+            localPlayer.canMove = !noMore;   // bloquea y desbloquea
 
-        wm.ShowLeaderboard();
-        if (localPlayer != null) localPlayer.canMove = false;
+        Debug.Log($"[Espera] modeToPlay='{mode}', noMore={noMore}");
+
+        if (noMore) wm.ShowLeaderboard();
     }
 
     public GameObject ReturnSpawnedObject(string name, Vector3 position, Quaternion rotation)
