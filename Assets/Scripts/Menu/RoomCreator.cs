@@ -29,7 +29,7 @@ public class RoomCreator : MonoBehaviourPun
             { "modeToPlay", modeToPlay },
             { "targetLaserMode", false },
             { "parkourMode", false },
-            { "dodgeballMode", true }
+            { "dodgeballMode", false }
         };
 
         RoomOptions options = new RoomOptions

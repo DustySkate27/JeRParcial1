@@ -16,6 +16,30 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     [SerializeField] private List<GameObject> laserModeSpawners;
     [SerializeField] private List<GameObject> dodgeballModeSpawners;
 
+    [Header("Dodgeball - Partida")]
+    public int dodgeballCountdown = 5;
+    public int[] dodgeballPoints = { 4, 3, 2, 1 };
+    public float dodgeballReturnDelay = 6f;
+
+    [Header("Dodgeball - Pelotas")]
+    public GameObject dodgeballBallPrefab;          // debe estar en Resources
+    public List<Transform> dodgeballBallAnchors;    // uno por esquina, mismo índice que dodgeballModeSpawners
+    public int dodgeballBallsPerPlayer = 5;
+    public float dodgeballBallSpacing = 0.5f;
+    public float dodgeballThrowSpeed = 18f;
+    public Vector3 dodgeballHoldOffset = new Vector3(0.6f, 0.9f, 0.4f); // relativo al jugador
+    public float dodgeballGrabDistance = 1.5f;
+    public float dodgeballGrabRange = 3f;
+    public float dodgeballGrabRadius = 0.15f;
+    public LayerMask dodgeballBallMask;
+    public LayerMask dodgeballGroundMask;
+    public float dodgeballFallY = -10f;
+
+    [Header("Dodgeball - UI y cámara")]
+    public Transform dodgeballSpectatorPoint;
+    public TextMeshProUGUI dodgeballCountdownText;
+    public TextMeshProUGUI dodgeballResultsText;
+
     [Header("Dodgeball")]
     [SerializeField] private float matchDuration;
     public float MatchDuration { get => matchDuration; set => matchDuration = value; }
@@ -93,6 +117,7 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         {
             case "parkourMode": currentMode = new ParkourMode(this); break;
             case "targetLaserMode": currentMode = new LaserModeScript(this); break;
+            case "dodgeballMode": currentMode = new DodgeballMode(this); break;
         }
 
         currentMode?.Begin();
@@ -110,7 +135,7 @@ public class GameManager : MonoBehaviourPun, IPunObservable
             {
                 case "targetLaserMode": break; // lo maneja LaserMode
                 case "parkourMode": break; // lo maneja ParkourMode
-                case "dodgeballMode": EndConditionDodgeball(); break;
+                case "dodgeballMode": break;
             }
         }
     }

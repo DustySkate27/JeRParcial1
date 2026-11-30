@@ -122,6 +122,14 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
             {
                 Attack();
             }
+
+            if (gm.CurrentMode is DodgeballMode dodgeball)
+            {
+                if (Input.GetKeyDown(KeyCode.F)) dodgeball.LocalTryGrab();
+                if (Input.GetMouseButtonDown(0)) dodgeball.LocalTryThrow();
+            }
+
+
         }
 
         if (Input.GetKeyDown(KeyCode.Space))
@@ -130,6 +138,26 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         }
 
         canJump = Physics.CheckSphere(checkFloor.position, checkFloorDistance, floorLayer);
+    }
+
+    public bool IsEliminated { get; private set; }
+
+    public void SetEliminated(Transform spectatorPoint)
+    {
+        if (IsEliminated) return;
+        IsEliminated = true;
+        canMove = false;
+
+        if (photonView.IsMine)
+        {
+            // Primero la cámara, por si colgara del modelo que se va a desactivar
+            GetComponentInChildren<CameraManager>()?.EnterSpectatorMode(spectatorPoint);
+            if (rb != null) { rb.linearVelocity = Vector3.zero; rb.isKinematic = true; }
+        }
+
+        if (playerModel != null) playerModel.SetActive(false);
+        if (userText != null) userText.gameObject.SetActive(false);
+        foreach (var c in GetComponentsInChildren<Collider>()) c.enabled = false;
     }
 
     private void FixedUpdate()
