@@ -9,12 +9,19 @@ public class GameManager : MonoBehaviourPun, IPunObservable
 {
     public GameplayPhotonManager phMan;
     public string modeToPlay;
+    private bool matchStarted;
 
     [Header("Player Related")]
     [SerializeField] private List<GameObject> playerPrefabs;
     [SerializeField] private List<GameObject> parkourModeSpawners;
     [SerializeField] private List<GameObject> laserModeSpawners;
     [SerializeField] private List<GameObject> dodgeballModeSpawners;
+
+    [Header("Dodgeball")]
+    [SerializeField] private float matchDuration;
+    public float MatchDuration { get => matchDuration; set => matchDuration = value; }
+    public float currentTime;
+
 
     [Header("Dodgeball - Partida")]
     public int dodgeballCountdown = 5;
@@ -40,12 +47,6 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     public TextMeshProUGUI dodgeballCountdownText;
     public TextMeshProUGUI dodgeballResultsText;
 
-    [Header("Dodgeball")]
-    [SerializeField] private float matchDuration;
-    public float MatchDuration { get => matchDuration; set => matchDuration = value; }
-
-    public float currentTime;
-    private bool matchStarted;
 
     [Header("Target Lasers Mode")]
     [Header("Laser - Partida")]

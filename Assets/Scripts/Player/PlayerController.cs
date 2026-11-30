@@ -50,10 +50,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     [SerializeField] private LaserShot laser;
     [SerializeField] private float attackCD;
 
-    [Header("Object interaction")]
-    [SerializeField] private float interactDistance = 3f;
-    [SerializeField] private float throwForce = 10f;
-    private PhotonView heldObjectView;
     private bool isHoldingObject;
     private bool isPlayingInteractionAnimation;
 
