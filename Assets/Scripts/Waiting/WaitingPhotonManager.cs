@@ -108,7 +108,19 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public void QuitRoom()
     {
-        PhotonNetwork.Disconnect();
+        PhotonNetwork.AutomaticallySyncScene = false; // evita que PUN toque la sala al cambiar de escena
+        PhotonNetwork.LeaveRoom();                    // OnLeftRoom confirma cuando ya salió
+    }
+
+    public override void OnLeftRoom()
+    {
+        base.OnLeftRoom();
+        PhotonNetwork.Disconnect();                   // el menú vuelve a conectar solo (ConnectUsingSettings en Awake)
+    }
+
+    public override void OnDisconnected(DisconnectCause cause)
+    {
+        base.OnDisconnected(cause);
         SceneManager.LoadScene("MainMenuScene");
     }
 
