@@ -213,6 +213,8 @@ public class DodgeballBall : MonoBehaviourPun, IPunObservable
         HolderActor = actor;
         ThrowerActor = 0;
         holder = FindPlayer(actor);
+        if (holder != null && holder.photonView.IsMine)
+            holder.OnDodgeballGrabbed();
 
         snapshots.Clear();
         atRest = false;
@@ -232,6 +234,7 @@ public class DodgeballBall : MonoBehaviourPun, IPunObservable
     [PunRPC]
     private void RPC_Release(Vector3 pos, Vector3 vel, bool lethal, int thrower, PhotonMessageInfo info)
     {
+        PlayerController releasedHolder = holder;
         State = lethal ? BallState.Flying : BallState.Idle;
         ThrowerActor = thrower;
         HolderActor = 0;
@@ -244,6 +247,9 @@ public class DodgeballBall : MonoBehaviourPun, IPunObservable
 
         ApplyAuthority();
         transform.position = pos;
+
+        if (releasedHolder != null && releasedHolder.photonView.IsMine)
+            releasedHolder.OnDodgeballReleased(lethal);
 
         if (HasAuthority)
         {

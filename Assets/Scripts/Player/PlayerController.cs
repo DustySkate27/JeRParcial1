@@ -304,9 +304,44 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         isMovementAnimationRunning = shouldRun;
 
         if (shouldRun)
-            PlayRunAnimation();
+        {
+            if (isHoldingObject)
+                PlayRunBallAnimation();
+            else
+                PlayRunAnimation();
+        }
+        else if (isHoldingObject)
+            PlayChargeAttackAnimation();
         else
             PlayIdleAnimation();
+    }
+
+    public void OnDodgeballGrabbed()
+    {
+        if (!photonView.IsMine) return;
+
+        isHoldingObject = true;
+        isPlayingInteractionAnimation = true;
+        hasMovementAnimationState = false;
+        PlayPrepareAttackAnimation();
+    }
+
+    public void OnDodgeballReleased(bool thrown)
+    {
+        if (!photonView.IsMine) return;
+
+        isHoldingObject = false;
+        hasMovementAnimationState = false;
+
+        if (thrown)
+        {
+            isPlayingInteractionAnimation = true;
+            PlayAttackAnimation();
+        }
+        else
+        {
+            FinishInteractionAnimation();
+        }
     }
 
     public void Jump()
@@ -336,7 +371,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
             endPoint = laserMode.LocalShoot(aimOrigin, aimDir);
 
         photonView.RPC(nameof(Shot), RpcTarget.All, endPoint);
-
+        PlayLaserAnimation();
     }
 
 
@@ -418,10 +453,16 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private void PlayRunBallAnimation() => PlayAnimation("runBall");
     private void PlayIdleAnimation() => PlayAnimation("idle");
 
+    private void PlayLaserAnimation() => PlayAnimationThen("laserAttack", FinishInteractionAnimation);
+
     private void PlayChargeAttackIfStillHoldingObject()
     {
         if (isHoldingObject)
-            PlayChargeAttackAnimation();
+        {
+            isPlayingInteractionAnimation = false;
+            hasMovementAnimationState = false;
+            UpdateMovementAnimation(hMove != 0f || vMove != 0f);
+        }
     }
 
     private void FinishInteractionAnimation()
