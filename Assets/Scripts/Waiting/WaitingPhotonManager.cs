@@ -75,7 +75,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
             ? v as string : null;
 
         bool noMore = string.IsNullOrEmpty(mode);
-        wm.noMoreMinigames.SetActive(noMore);
+        if (wm.noMoreMinigames != null) wm.noMoreMinigames.SetActive(noMore);
 
         if (localPlayer != null)
             localPlayer.canMove = !noMore;   // bloquea y desbloquea
@@ -116,7 +116,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         base.OnPlayerEnteredRoom(newPlayer);
 
-        if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
+        if (wm != null && wm.noMoreMinigames != null && wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
 
         if (!PhotonNetwork.IsMasterClient) return;
 
@@ -127,7 +127,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         base.OnPlayerLeftRoom(otherPlayer);
 
-        if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
+        if (wm != null && wm.noMoreMinigames != null && wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
 
         if (!PhotonNetwork.IsMasterClient) return;
 
@@ -142,7 +142,8 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnPlayerPropertiesUpdate(Player target, Hashtable changed)
     {
-        if (changed.ContainsKey(PlayerScores.Key) && wm.noMoreMinigames.activeSelf)
+        if (wm != null && wm.noMoreMinigames != null && wm.noMoreMinigames.activeSelf
+    && changed.ContainsKey(PlayerScores.Key))
             wm.ShowLeaderboard();
     }
 }
