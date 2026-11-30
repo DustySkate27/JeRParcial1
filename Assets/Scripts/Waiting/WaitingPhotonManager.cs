@@ -108,7 +108,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public void QuitRoom()
     {
-        PhotonNetwork.LeaveRoom();
+        PhotonNetwork.Disconnect();
         SceneManager.LoadScene("MainMenuScene");
     }
 
