@@ -30,6 +30,16 @@ public class BalanceConfig
 
     // ---- Dodgeball ----
     public float dodgeballDuration;
+    public int dodgeballCountdown;
+    public int[] dodgeballPoints;
+    public float dodgeballReturnDelay;
+    public int dodgeballBallsPerPlayer;
+    public float dodgeballBallSpacing;
+    public float dodgeballThrowSpeed;
+    public float dodgeballGrabDistance;
+    public float dodgeballGrabRange;
+    public float dodgeballGrabRadius;
+    public float dodgeballFallY;
 
     public void CaptureFrom(GameManager g)
     {
@@ -52,6 +62,16 @@ public class BalanceConfig
         laserExclusiveRespawn = g.laserExclusiveRespawn;
 
         dodgeballDuration = g.MatchDuration;
+        dodgeballCountdown = g.dodgeballCountdown;
+        dodgeballPoints = (int[])g.dodgeballPoints.Clone();
+        dodgeballReturnDelay = g.dodgeballReturnDelay;
+        dodgeballBallsPerPlayer = g.dodgeballBallsPerPlayer;
+        dodgeballBallSpacing = g.dodgeballBallSpacing;
+        dodgeballThrowSpeed = g.dodgeballThrowSpeed;
+        dodgeballGrabDistance = g.dodgeballGrabDistance;
+        dodgeballGrabRange = g.dodgeballGrabRange;
+        dodgeballGrabRadius = g.dodgeballGrabRadius;
+        dodgeballFallY = g.dodgeballFallY;
     }
 
     public void ApplyTo(GameManager g)
@@ -75,5 +95,15 @@ public class BalanceConfig
         g.laserExclusiveRespawn = laserExclusiveRespawn;
 
         g.MatchDuration = dodgeballDuration;
+        g.dodgeballCountdown = dodgeballCountdown;
+        g.dodgeballPoints = dodgeballPoints;
+        g.dodgeballReturnDelay = dodgeballReturnDelay;
+        g.dodgeballBallsPerPlayer = dodgeballBallsPerPlayer;
+        g.dodgeballBallSpacing = dodgeballBallSpacing;
+        g.dodgeballThrowSpeed = dodgeballThrowSpeed;
+        g.dodgeballGrabDistance = dodgeballGrabDistance;
+        g.dodgeballGrabRange = dodgeballGrabRange;
+        g.dodgeballGrabRadius = dodgeballGrabRadius;
+        g.dodgeballFallY = dodgeballFallY;
     }
 }
