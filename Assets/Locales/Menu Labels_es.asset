@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Menu Labels_es
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es
+  m_SharedData: {fileID: 11400000, guid: 51865f1aed8c4bf40af1156bfbcfacbf, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 23735488512
+    m_Localized: Unirse a sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 130778320896
+    m_Localized: Crear sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 199179030528
+    m_Localized: Elige un nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 250404065280
+    m_Localized: Pato Juego
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1829718904832
+    m_Localized: Nombre de la sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2144178458624
+    m_Localized: "Contrase\xF1a?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2634765225984
+    m_Localized: Unirse a sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13275878051840
+    m_Localized: Nombre de la Sala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13435219660800
+    m_Localized: "Contrase\xF1a (si es privado)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15030913257472
+    m_Localized: Salas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15370073067520
+    m_Localized: Conectando...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 15963109904384
+    m_Localized: confirmar nombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 22846671605760
+    m_Localized: Atras
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23782127226880
+    m_Localized: Crear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24710729355264
+    m_Localized: Unirse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 38681964367872
+    m_Localized: ESP
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []
