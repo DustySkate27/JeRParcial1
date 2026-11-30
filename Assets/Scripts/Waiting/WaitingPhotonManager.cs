@@ -106,7 +106,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         return PhotonNetwork.CurrentRoom.PlayerCount;
     }
 
-    public void QuitRoom(Player newPlayer)
+    public void QuitRoom()
     {
         PhotonNetwork.LeaveRoom();
         SceneManager.LoadScene("MainMenuScene");
