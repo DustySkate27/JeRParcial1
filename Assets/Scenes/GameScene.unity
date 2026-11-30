@@ -3003,7 +3003,7 @@ MonoBehaviour:
   matchDuration: 10
   currentTime: 0
   dodgeballCountdown: 5
-  dodgeballPoints: 04000000030000000200000001000000
+  dodgeballPoints: 0a000000070000000500000003000000
   dodgeballReturnDelay: 6
   dodgeballBallPrefab: {fileID: 4717378583613117592, guid: e7ec42ca45dc3fa42936f574df421fb5, type: 3}
   dodgeballBallAnchors:
