@@ -77,6 +77,9 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         bool noMore = string.IsNullOrEmpty(mode);
         if (wm.noMoreMinigames != null) wm.noMoreMinigames.SetActive(noMore);
 
+        if (wm == null) { Debug.LogError("[Wait] wm es null", this); return; }
+        if (wm.noMoreMinigames == null) { Debug.LogError("[Wait] noMoreMinigames es null", this); return; }
+
         if (localPlayer != null)
             localPlayer.canMove = !noMore;   // bloquea y desbloquea
 
