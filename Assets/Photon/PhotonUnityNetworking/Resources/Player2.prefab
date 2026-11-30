@@ -533,8 +533,6 @@ MonoBehaviour:
   userText: {fileID: 6038686186664777039}
   laser: {fileID: 8900009844167577269}
   attackCD: 0.2
-  hitFlashMaterial: {fileID: 2100000, guid: ff67e42ece696104b8a6169de6c413c8, type: 2}
-  hitFlashDuration: 0.1
 --- !u!114 &8027027230748801340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -566,7 +564,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimationController
   animator: {fileID: 7342164373888705308}
-  animationData: {fileID: 0}
+  animationData: {fileID: 11400000, guid: 1a404580077d0734c84d00285f934bc8, type: 2}
 --- !u!114 &4361239977830359258
 MonoBehaviour:
   m_ObjectHideFlags: 0
