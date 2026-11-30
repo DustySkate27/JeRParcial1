@@ -2742,10 +2742,10 @@ MonoBehaviour:
   - {fileID: 1746868251}
   - {fileID: 1130164147}
   dodgeballBallsPerPlayer: 5
-  dodgeballBallSpacing: 0.5
+  dodgeballBallSpacing: 1.5
   dodgeballThrowSpeed: 18
   dodgeballHoldOffset: {x: 0.6, y: 0.9, z: 0.4}
-  dodgeballGrabDistance: 1.5
+  dodgeballGrabDistance: 3
   dodgeballGrabRange: 3
   dodgeballGrabRadius: 0.15
   dodgeballBallMask:
@@ -2756,8 +2756,8 @@ MonoBehaviour:
     m_Bits: 1024
   dodgeballFallY: -10
   dodgeballSpectatorPoint: {fileID: 1203045267}
-  dodgeballCountdownText: {fileID: 0}
-  dodgeballResultsText: {fileID: 0}
+  dodgeballCountdownText: {fileID: 1156749495}
+  dodgeballResultsText: {fileID: 2039393055}
   matchDuration: 10
   currentTime: 0
   laserDuration: 30
