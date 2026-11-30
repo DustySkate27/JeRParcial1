@@ -499,8 +499,7 @@ public class LaserModeScript : MiniGameMode
 
             if (isLocal)
             {
-                int total = PhotonNetwork.LocalPlayer.CustomProperties.TryGetValue("points", out object cur) && cur is int c ? c : 0;
-                PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { "points", total + points } });
+                PlayerScores.AddToLocal(points);
 
                 // Gana quien tiene más puntos (con al menos uno)
                 if (score == entries[0].Value && score > 0)

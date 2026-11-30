@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using TMPro;
 using UnityEngine;
+using Photon.Realtime;
 
 public class WaitManager : MonoBehaviourPun
 {
@@ -14,6 +15,7 @@ public class WaitManager : MonoBehaviourPun
     [SerializeField] private GameObject waitText;
     [SerializeField] private GameObject readyText;
     [SerializeField] public GameObject noMoreMinigames;
+    [SerializeField] private TextMeshProUGUI leaderboardText;
 
     [Header("Player Related")]
     [SerializeField] private List<GameObject> playerPrefabs;
@@ -55,6 +57,41 @@ public class WaitManager : MonoBehaviourPun
         }
 
         return available[Random.Range(0, available.Count)];
+    }
+
+    public void ShowLeaderboard()
+    {
+        if (leaderboardText == null) return;
+
+        var players = new List<Player>(PhotonNetwork.PlayerList);
+
+        // Más puntos primero; si empatan, por ActorNumber para que todos vean el mismo orden
+        players.Sort((a, b) =>
+        {
+            int byScore = PlayerScores.Get(b).CompareTo(PlayerScores.Get(a));
+            return byScore != 0 ? byScore : a.ActorNumber.CompareTo(b.ActorNumber);
+        });
+
+        var lines = new List<string>();
+        int rank = 0;
+        int lastScore = -1;
+
+        for (int i = 0; i < players.Count; i++)
+        {
+            int score = PlayerScores.Get(players[i]);
+
+            if (score != lastScore) rank = i + 1; // los empatados comparten posición
+            lastScore = score;
+
+            string line = $"{rank}. {players[i].NickName}  {score} pts";
+
+            if (players[i].IsLocal)
+                line = $"<color=#FFD700>{line}</color>";
+
+            lines.Add(line);
+        }
+
+        leaderboardText.text = "<b>Leaderboard</b>\n" + string.Join("\n", lines);
     }
 
     public void RoomReady()

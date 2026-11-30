@@ -3,7 +3,6 @@ using Photon.Pun;
 using Photon.Realtime;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using WebSocketSharp;
 
 public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 {
@@ -22,47 +21,32 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     private void InitializeScene()
     {
-        string roomName = PhotonNetwork.CurrentRoom.Name;
-        int playerCount = PhotonNetwork.CurrentRoom.PlayerCount;
+        var room = PhotonNetwork.CurrentRoom;
 
-        if (playerCount <= PhotonNetwork.CurrentRoom.MaxPlayers)
+        if (room.PlayerCount > room.MaxPlayers)
         {
-            if (PhotonNetwork.IsMasterClient)
-            {
-                localPlayer = wm.SpawnPlayer(GetPlayerID());
-                string modeToPlay = wm.RandomSelection();
-                Debug.Log(modeToPlay);
-                if (!modeToPlay.IsNullOrEmpty())
-                {
-                    ModifyRoomMode(modeToPlay);
-                }
-                else
-                {
-                    ModifyRoomMode(null);
-                }
-                PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "matchStarted", false } });
-            }
-            else
-            {
-                RefreshNoMoreMinigames();
-                localPlayer = wm.SpawnPlayer(GetPlayerID());
-            }
+            QuitRoom();
+            return;
         }
-        else
+
+        localPlayer = wm.SpawnPlayer(GetPlayerID());
+
+        if (PhotonNetwork.IsMasterClient)
         {
-            PhotonNetwork.Disconnect();
-            SceneManager.LoadScene("MainMenuScene");
+            string mode = wm.RandomSelection();
+            ModifyRoomMode(mode ?? "");   // "" = no quedan minijuegos
+            room.SetCustomProperties(new Hashtable { { "matchStarted", false } });
         }
+
+        RefreshNoMoreMinigames();
         wm.PlayerEnteredParty();
-
     }
 
     public void ModifyRoomMode(string mode)
     {
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { "modeToPlay", mode } });
 
-        if (mode.IsNullOrEmpty())
-            return;
+        if (string.IsNullOrEmpty(mode)) return;
 
         PhotonNetwork.CurrentRoom.SetCustomProperties(new Hashtable { { mode, true } });
     }
@@ -88,12 +72,13 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         string mode = PhotonNetwork.CurrentRoom.CustomProperties.TryGetValue("modeToPlay", out object v)
             ? v as string : null;
 
-        
-        if(string.IsNullOrEmpty(mode))
-        {
-            wm.noMoreMinigames.SetActive(true);
-            localPlayer.canMove = false;
-        }
+        bool noMore = string.IsNullOrEmpty(mode);
+        wm.noMoreMinigames.SetActive(noMore);
+
+        if (!noMore) return;
+
+        wm.ShowLeaderboard();
+        if (localPlayer != null) localPlayer.canMove = false;
     }
 
     public GameObject ReturnSpawnedObject(string name, Vector3 position, Quaternion rotation)
@@ -128,6 +113,8 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         base.OnPlayerEnteredRoom(newPlayer);
 
+        if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
+
         if (!PhotonNetwork.IsMasterClient) return;
 
         wm.PlayerEnteredParty();
@@ -137,6 +124,8 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
     {
         base.OnPlayerLeftRoom(otherPlayer);
 
+        if (wm.noMoreMinigames.activeSelf) wm.ShowLeaderboard();
+
         if (!PhotonNetwork.IsMasterClient) return;
 
         wm.PlayerEnteredParty();
@@ -144,6 +133,13 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public override void OnRoomPropertiesUpdate(Hashtable changed)
     {
-        RefreshNoMoreMinigames();
+        if (changed.ContainsKey("modeToPlay"))
+            RefreshNoMoreMinigames();
+    }
+
+    public override void OnPlayerPropertiesUpdate(Player target, Hashtable changed)
+    {
+        if (changed.ContainsKey(PlayerScores.Key) && wm.noMoreMinigames.activeSelf)
+            wm.ShowLeaderboard();
     }
 }

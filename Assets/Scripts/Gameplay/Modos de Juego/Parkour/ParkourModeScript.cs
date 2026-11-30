@@ -133,8 +133,7 @@ public class ParkourMode : MiniGameMode
 
         if (actorNumber == PhotonNetwork.LocalPlayer.ActorNumber)
         {
-            int total = PhotonNetwork.LocalPlayer.CustomProperties.TryGetValue("points", out object cur) && cur is int c ? c : 0;
-            PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { "points", total + points } });
+            PlayerScores.AddToLocal(points);
 
             if (position == 1)
                 PlayerDataManager.Instance.AddWin(MiniGame.Parkour);
