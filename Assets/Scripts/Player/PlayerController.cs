@@ -31,6 +31,10 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private float vMove;
     private bool canJump = false;
     private bool jump = false;
+    private bool isJumping;
+    private bool isFalling;
+    private bool hasMovementAnimationState;
+    private bool isMovementAnimationRunning;
     private Rigidbody rb;
 
     [Header("Render")]
@@ -105,14 +109,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     {
         if (!photonView.IsMine) return;
 
-        if (!waitScene && gm != null && gm.modeToPlay == "dodgeballMode" && Input.GetMouseButtonUp(0))
-            ReleaseInteract();
-
         if (!canMove)
         {
             hMove = 0f;
             vMove = 0f;
             jump = false;
+            UpdateMovementAnimation(false, true);
             return;
         }
 
@@ -123,16 +125,13 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         hMove = Input.GetAxisRaw("Horizontal");
         vMove = Input.GetAxisRaw("Vertical");
+        UpdateMovementAnimation(hMove != 0f || vMove != 0f);
 
         counterCD += Time.deltaTime;
 
         if (waitScene == false && gm != null)
         {
-            if (gm.modeToPlay == "dodgeballMode" && Input.GetMouseButtonDown(0))
-            {
-                TryInteractWithObject();
-            }
-            else if (Input.GetMouseButtonDown(0) && counterCD > attackCD && gm.modeToPlay == "targetLaserMode")
+            if (Input.GetMouseButtonDown(0) && counterCD > attackCD && gm.modeToPlay == "targetLaserMode")
             {
                 Attack();
             }
@@ -182,7 +181,21 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         Move();
 
-        if (canJump && jump)
+        if (isJumping)
+        {
+            if (!isFalling && rb.linearVelocity.y < -0.1f)
+            {
+                isFalling = true;
+                PlayFallAnimation();
+            }
+
+            if (isFalling
+                && Physics.CheckSphere(checkFloor.position, checkFloorDistance, floorLayer)
+                && rb.linearVelocity.y <= 0.05f)
+                FinishJumpAnimation();
+        }
+
+        if (!isJumping && canJump && jump)
         {
             Jump();
         }
@@ -248,6 +261,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
     public void Move()
     {
+        if (!canMove)
+        {
+            rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
+            return;
+        }
+
         Camera localCam = CameraManager.Local;
         // Como el objeto raíz ya no rota, el movimiento se calcula con la dirección de la cámara
         Vector3 forward = transform.forward;
@@ -272,15 +291,34 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         velocity.y = rb.linearVelocity.y;
         
         rb.linearVelocity = velocity;
-        if (!isPlayingInteractionAnimation)
+    }
+
+    private void UpdateMovementAnimation(bool hasMovementInput, bool forceIdle = false)
+    {
+        if (isPlayingInteractionAnimation || (isJumping && !forceIdle))
+            return;
+
+        bool shouldRun = hasMovementInput && !forceIdle;
+        if (hasMovementAnimationState && isMovementAnimationRunning == shouldRun)
+            return;
+
+        hasMovementAnimationState = true;
+        isMovementAnimationRunning = shouldRun;
+
+        if (shouldRun)
             PlayRunAnimation();
+        else
+            PlayIdleAnimation();
     }
 
     public void Jump()
     {
-        //PlayJumpAnimation();
         rb.AddForce(Vector3.up * jumpForces, ForceMode.Impulse);
         jump = false;
+        isJumping = true;
+        isFalling = false;
+        hasMovementAnimationState = false;
+        PlayJumpAnimation();
     }
 
     public void Attack()
@@ -302,66 +340,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         photonView.RPC(nameof(Shot), RpcTarget.All, endPoint);
 
     }
-
-    public void Interact(GameObject target)
-    {
-        if (!photonView.IsMine || waitScene || gm == null || gm.modeToPlay != "dodgeballMode" || heldObjectView != null) return;
-
-        if (!IsPickableObject(target))
-        {
-            Debug.LogWarning("Cannot pick up this object: it needs a PhotonView and Rigidbody.", this);
-            return;
-        }
-
-        PhotonView targetView = target.GetComponent<PhotonView>();
-        if (targetView.ViewID == 0)
-        {
-            Debug.LogWarning("Cannot pick up an object that is not instantiated over the network.", target);
-            return;
-        }
-
-        heldObjectView = targetView;
-        photonView.RPC(nameof(RpcPickUpObject), RpcTarget.All, targetView.ViewID);
-    }
-
-    private void TryInteractWithObject()
-    {
-        Camera cam = CameraManager.Local;
-        if (cam == null) return;
-
-        if (Physics.Raycast(
-                cam.transform.position,
-                cam.transform.forward,
-                out RaycastHit hit,
-                interactDistance))
-        {
-            Interactable interactable = hit.collider.GetComponentInParent<Interactable>();
-            if (interactable != null)
-                interactable.Interact(this);
-        }
-    }
-
-    public void ReleaseInteract()
-    {
-        if (!photonView.IsMine || gm == null || gm.modeToPlay != "dodgeballMode" || heldObjectView == null) return;
-
-        Camera cam = CameraManager.Local;
-        Vector3 throwDirection = cam != null ? cam.transform.forward : transform.forward;
-        photonView.RPC(
-            nameof(RpcThrowObject),
-            RpcTarget.All,
-            heldObjectView.ViewID,
-            throwDirection,
-            throwForce);
-    }
-
-    private static bool IsPickableObject(GameObject target)
-    {
-        return target != null
-            && target.GetComponent<PhotonView>() != null
-            && target.GetComponent<Rigidbody>() != null;
-    }
-
 
 
     private void AddPoint()
@@ -407,72 +385,6 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         gm.SpawnPlayer(id);
     }
 
-        [PunRPC]
-    private void RpcPickUpObject(int viewID)
-    {
-        PhotonView targetView = PhotonView.Find(viewID);
-        if (targetView == null)
-        {
-            if (heldObjectView != null && heldObjectView.ViewID == viewID)
-                heldObjectView = null;
-
-            Debug.LogWarning($"Cannot pick up network object {viewID}: it was not found on this client.", this);
-            return;
-        }
-
-        Rigidbody targetBody = targetView.GetComponent<Rigidbody>();
-        if (targetBody == null)
-        {
-            if (heldObjectView != null && heldObjectView.ViewID == viewID)
-                heldObjectView = null;
-
-            Debug.LogWarning($"Cannot pick up network object {viewID}: it has no Rigidbody.", targetView);
-            return;
-        }
-
-        heldObjectView = targetView;
-        isHoldingObject = true;
-        isPlayingInteractionAnimation = true;
-
-        targetBody.linearVelocity = Vector3.zero;
-        targetBody.angularVelocity = Vector3.zero;
-        targetBody.isKinematic = true;
-        targetView.transform.SetParent(transform, true);
-
-        PlayPrepareAttackAnimation();
-    }
-
-    [PunRPC]
-    private void RpcThrowObject(int viewID, Vector3 direction, float force)
-    {
-        PhotonView targetView = PhotonView.Find(viewID);
-        if (targetView == null)
-        {
-            Debug.LogWarning($"Cannot throw network object {viewID}: it was not found on this client.", this);
-        }
-        else
-        {
-            targetView.transform.SetParent(null, true);
-
-            Rigidbody targetBody = targetView.GetComponent<Rigidbody>();
-            if (targetBody == null)
-            {
-                Debug.LogWarning($"Cannot throw network object {viewID}: it has no Rigidbody.", targetView);
-            }
-            else
-            {
-                targetBody.isKinematic = false;
-                targetBody.AddForce(direction.normalized * force, ForceMode.Impulse);
-            }
-        }
-
-        heldObjectView = null;
-        isHoldingObject = false;
-        isPlayingInteractionAnimation = true;
-        PlayAttackAnimation();
-    }
-
-
 
     #endregion
 
@@ -483,8 +395,15 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         animController = GetComponent<AnimationController>();
     }
 
-    private void PlayJumpAnimation() => PlayAnimationThen("jump", PlayFallAnimation);
+    private void PlayJumpAnimation() => PlayAnimation("jump");
     private void PlayFallAnimation() => PlayAnimation("fall");
+    private void FinishJumpAnimation()
+    {
+        isJumping = false;
+        isFalling = false;
+        PlayIdleAnimation();
+        hasMovementAnimationState = false;
+    }
     private void PlayPrepareAttackAnimation() => PlayAnimationThen("windUpAttack", PlayChargeAttackIfStillHoldingObject);
     private void PlayChargeAttackAnimation() => PlayAnimation("chargeAttack");
     private void PlayAttackAnimation() => PlayAnimationThen("attack", FinishInteractionAnimation);
@@ -503,6 +422,7 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     {
         PlayIdleAnimation();
         isPlayingInteractionAnimation = false;
+        hasMovementAnimationState = false;
     }
 
     private void PlayAnimationThen(string animationName, Action onExit)
