@@ -9,7 +9,6 @@ public class PlayerData
     public int winsMinigame3;
 }
 
-// Renombrá los valores según tus minijuegos
 public enum MiniGame
 {
     Parkour,

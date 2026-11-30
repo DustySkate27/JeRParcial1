@@ -7,8 +7,8 @@ public class PlayerDataManager : MonoBehaviour
 {
     public static PlayerDataManager Instance { get; private set; }
 
-    private const string FileName = "playerdata.dat";        // archivo encriptado
-    private const string LegacyFileName = "playerdata.json"; // archivo viejo sin encriptar (migración)
+    private const string FileName = "playerdata.dat";        
+    private const string LegacyFileName = "playerdata.json"; 
     public const int MaxNameLength = 16;
 
     private PlayerData data;
@@ -20,7 +20,6 @@ public class PlayerDataManager : MonoBehaviour
 
     public string PlayerName => data.playerName;
 
-    // Se crea solo antes de cargar la primera escena
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void AutoCreate()
     {
@@ -40,7 +39,7 @@ public class PlayerDataManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
 
         Load();
-        PhotonNetwork.NickName = data.playerName; // Photon lo sincroniza con el resto
+        PhotonNetwork.NickName = data.playerName; 
     }
 
     #region Load / Save
@@ -51,7 +50,6 @@ public class PlayerDataManager : MonoBehaviour
         {
             if (File.Exists(FilePath))
             {
-                // Archivo encriptado: texto -> desencriptar -> JSON -> objeto
                 string encrypted = File.ReadAllText(FilePath);
 
                 if (SimpleEncryption.TryDecrypt(encrypted, out string json))
@@ -65,7 +63,6 @@ public class PlayerDataManager : MonoBehaviour
             }
             else if (File.Exists(LegacyPath))
             {
-                // Migración: había un JSON sin encriptar de la versión anterior
                 data = JsonUtility.FromJson<PlayerData>(File.ReadAllText(LegacyPath));
                 Save();
                 File.Delete(LegacyPath);
@@ -73,8 +70,6 @@ public class PlayerDataManager : MonoBehaviour
         }
         catch (Exception e)
         {
-            // JSON inválido (por ejemplo, archivo alterado): se descarta
-            Debug.LogWarning($"No se pudo leer los datos, se crea un archivo nuevo: {e.Message}");
             data = null;
         }
 
@@ -94,7 +89,6 @@ public class PlayerDataManager : MonoBehaviour
     {
         try
         {
-            // objeto -> JSON -> encriptar -> archivo
             string json = JsonUtility.ToJson(data);
             File.WriteAllText(FilePath, SimpleEncryption.Encrypt(json));
         }
@@ -113,10 +107,6 @@ public class PlayerDataManager : MonoBehaviour
         return $"Jugador_{UnityEngine.Random.Range(1000, 10000)}";
     }
 
-    /// <summary>
-    /// Cambia el nombre, lo guarda (encriptado) y lo sincroniza con Photon (también si ya estás en una sala).
-    /// Devuelve false si el nombre no tiene ninguna letra ni número.
-    /// </summary>
     public bool TrySetName(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName)) return false;
@@ -176,7 +166,6 @@ public class PlayerDataManager : MonoBehaviour
         OnWinsChanged?.Invoke(game, GetWins(game));
     }
 
-    /// <summary>Devuelve una copia de todos los datos (para pantallas de estadísticas).</summary>
     public PlayerData GetDataCopy()
     {
         return JsonUtility.FromJson<PlayerData>(JsonUtility.ToJson(data));

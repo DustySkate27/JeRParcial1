@@ -1,15 +1,10 @@
 using System;
 using System.Text;
 
-/// <summary>
-/// Encriptación XOR (como en la presentación) con clave de varios caracteres.
-/// El mismo método de XOR encripta y desencripta. El resultado se guarda en Base64
-/// para que sea texto seguro de escribir en un archivo.
-/// </summary>
+
 public static class SimpleEncryption
 {
-    // CAMBIÁ ESTA CLAVE por una propia y no la compartas
-    private const string SecretKey = "Cambiame_Por_Tu_Clave_2026!";
+    private const string SecretKey = "SaveValue";
 
     public static string Encrypt(string plainText)
     {
