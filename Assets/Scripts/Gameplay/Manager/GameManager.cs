@@ -17,7 +17,9 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     [SerializeField] private List<GameObject> dodgeballModeSpawners;
 
     [Header("Dodgeball")]
-    [SerializeField] private float matchDuration; // la sigue usando Dodgeball
+    [SerializeField] private float matchDuration;
+    public float MatchDuration { get => matchDuration; set => matchDuration = value; }
+
     public float currentTime;
     private bool matchStarted;
 
@@ -75,6 +77,14 @@ public class GameManager : MonoBehaviourPun, IPunObservable
 
     public Dictionary<int, PlayerController> playersInMatch = new Dictionary<int, PlayerController>();
 
+
+    private void Awake()
+    {
+        var cfg = new BalanceConfig();
+        cfg.CaptureFrom(this);        // arranca con los valores del Inspector
+        RemoteBalance.Overwrite(cfg); // pisa los que vengan del JSON
+        cfg.ApplyTo(this);
+    }
     public void InitializeMode()
     {
         if (currentMode != null) return; // se crea una sola vez

@@ -18,4 +18,10 @@ public static class PlayerScores
         Player lp = PhotonNetwork.LocalPlayer;
         lp.SetCustomProperties(new Hashtable { { Key, Get(lp) + amount } });
     }
+
+    // Borra los puntos del jugador local (null elimina la clave)
+    public static void ResetLocal()
+    {
+        PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { Key, null } });
+    }
 }

@@ -85,6 +85,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         if (!photonView.IsMine) return;
         userText.gameObject.SetActive(false);
+
+        var cfg = new BalanceConfig { playerSpeed = speed, playerJump = jumpForces, playerAttackCD = attackCD };
+        RemoteBalance.Overwrite(cfg);
+        speed = cfg.playerSpeed;
+        jumpForces = cfg.playerJump;
+        attackCD = cfg.playerAttackCD;
     }
 
     // Update is called once per frame

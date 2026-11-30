@@ -33,6 +33,8 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
         if (PhotonNetwork.IsMasterClient)
         {
+            if (!string.IsNullOrEmpty(RemoteBalance.LocalJson))
+                room.SetCustomProperties(new Hashtable { { RemoteBalance.RoomKey, RemoteBalance.LocalJson } });
             string mode = wm.RandomSelection();
             ModifyRoomMode(mode ?? "");   // "" = no quedan minijuegos
             room.SetCustomProperties(new Hashtable { { "matchStarted", false } });
@@ -78,8 +80,6 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
         if (localPlayer != null)
             localPlayer.canMove = !noMore;   // bloquea y desbloquea
 
-        Debug.Log($"[Espera] modeToPlay='{mode}', noMore={noMore}");
-
         if (noMore) wm.ShowLeaderboard();
     }
 
@@ -95,6 +95,7 @@ public class WaitingPhotonManager : MonoBehaviourPunCallbacks
 
     public void QuitRoom()
     {
+        PlayerScores.ResetLocal();
         PhotonNetwork.AutomaticallySyncScene = false; // evita que PUN toque la sala al cambiar de escena
         PhotonNetwork.LeaveRoom();                    // OnLeftRoom confirma cuando ya salió
     }

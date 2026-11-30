@@ -35,6 +35,7 @@ public class MainMenuPhotonManager : MonoBehaviourPunCallbacks
     public override void OnJoinedLobby()
     {
         base.OnJoinedLobby();
+        PlayerScores.ResetLocal();
         loadingCanvas.SetActive(false);
         mainCanvas.SetActive(true);
     }
@@ -254,6 +255,7 @@ public class MainMenuPhotonManager : MonoBehaviourPunCallbacks
         
         insertedPassword = null;
     }
+
 
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
