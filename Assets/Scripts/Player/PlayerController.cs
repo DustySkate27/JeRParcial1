@@ -54,6 +54,8 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private bool isPlayingInteractionAnimation;
 
     private AnimationController animController;
+    private string currentAnimationName = "idle";
+    private string lastReceivedAnimationName;
 
     private float counterCD;
 
@@ -350,11 +352,13 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         {
             stream.SendNext(points);
             stream.SendNext(playerModel != null ? transform.eulerAngles.y : 0f);
+            stream.SendNext(currentAnimationName);
         }
         else
         {
             points = (int)stream.ReceiveNext();
             netRotation = (float)stream.ReceiveNext();
+            ApplyRemoteAnimation((string)stream.ReceiveNext());
         }
     }
 
@@ -371,6 +375,12 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     private void Shot(Vector3 endPoint)
     {
         laser.ActivateLaser(endPoint);
+    }
+
+    [PunRPC]
+    private void SyncAnimation(string animationName)
+    {
+        ApplyRemoteAnimation(animationName);
     }
 
     [PunRPC]
@@ -426,14 +436,30 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         if (animController == null) return;
 
         animController.OnExitOnce(animationName, onExit);
-        animController.CrossFade(animationName, 0.1f);
+        PlayAnimation(animationName);
     }
 
     private void PlayAnimation(string animationName)
     {
+        currentAnimationName = animationName;
         if (animController == null) return;
 
         animController.CrossFade(animationName, 0.1f);
+
+        if (photonView.IsMine)
+            photonView.RPC(nameof(SyncAnimation), RpcTarget.Others, animationName);
+    }
+
+    private void ApplyRemoteAnimation(string animationName)
+    {
+        if (animationName == lastReceivedAnimationName)
+            return;
+
+        lastReceivedAnimationName = animationName;
+        currentAnimationName = animationName;
+
+        if (animController != null)
+            animController.CrossFade(animationName, 0.1f);
     }
 
     #endregion
