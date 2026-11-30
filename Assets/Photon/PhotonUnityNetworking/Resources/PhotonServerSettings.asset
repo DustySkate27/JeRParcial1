@@ -76,6 +76,8 @@ MonoBehaviour:
   - RPC_Grab
   - RPC_Release
   - RPC_Rest
+  - RpcPickUpObject
+  - RpcThrowObject
   DisableAutoOpenWizard: 1
   ShowSettings: 1
   DevRegionSetOnce: 0
