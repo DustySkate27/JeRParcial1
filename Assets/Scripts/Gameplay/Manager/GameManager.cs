@@ -17,7 +17,11 @@ public class GameManager : MonoBehaviourPun, IPunObservable
     [SerializeField] private List<GameObject> dodgeballModeSpawners;
 
     [Header("Target Lasers Mode")]
-    [SerializeField] private float matchDuration;
+    [SerializeField] private float matchDuration; // la sigue usando Dodgeball
+    public float laserDuration = 30f;              // duración del minijuego de Láser (segundos)
+    public int[] laserPoints = { 10, 7, 5, 2 };
+    public float laserReturnDelay = 6f;
+    public TextMeshProUGUI laserResultsText;
     public float currentTime;
     private bool matchStarted;
 
@@ -46,6 +50,7 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         switch (modeToPlay)
         {
             case "parkourMode": currentMode = new ParkourMode(this); break;
+            case "targetLaserMode": currentMode = new LaserMode(this); break;
         }
 
         currentMode?.Begin();
@@ -61,7 +66,7 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         {
             switch (modeToPlay)
             {
-                case "targetLaserMode": EndConditionTargetLasers(); break;
+                case "targetLaserMode": break; // lo maneja LaserMode
                 case "parkourMode": break; // lo maneja ParkourMode
                 case "dodgeballMode": EndConditionDodgeball(); break;
             }
@@ -110,16 +115,6 @@ public class GameManager : MonoBehaviourPun, IPunObservable
         PlayerController player = currentPlayer.GetComponent<PlayerController>();
         player.InitializeGame(phMan, this, ID);
         photonView.RPC(nameof(RegisterPlayer), RpcTarget.All, ID, player.photonView.ViewID);
-    }
-
-    public void EndConditionTargetLasers()
-    {
-        currentTime += Time.deltaTime;
-        if (currentTime >= matchDuration)
-        {
-            photonView.RPC(nameof(EndGame), RpcTarget.All);
-            StartCoroutine(ReturningToWaitingScene());
-        }
     }
 
     public void EndConditionParkour()

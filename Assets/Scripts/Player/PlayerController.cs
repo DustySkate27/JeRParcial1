@@ -1,5 +1,6 @@
 using Photon.Pun;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -44,6 +45,15 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     [Header("Laser")]
     [SerializeField] private LaserShot laser;
     [SerializeField] private float attackCD;
+
+    [Header("Hit feedback")]
+    [Tooltip("Material blanco sin iluminación (Unlit) que se usa para el parpadeo")]
+    [SerializeField] private Material hitFlashMaterial;
+    [SerializeField] private float hitFlashDuration = 0.1f;
+
+    private Renderer[] flashRenderers;
+    private Material[][] originalMaterials;
+    private Coroutine flashRoutine;
 
     private AnimationController animController;
 
@@ -238,9 +248,22 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
 
         if (!waitScene)
         {
-            Vector3 dir = CameraManager.Local != null ? CameraManager.Local.transform.forward : transform.forward;
+            Camera cam = CameraManager.Local;
+            Vector3 aimOrigin = cam != null ? cam.transform.position : transform.position;
+            Vector3 aimDir = cam != null ? cam.transform.forward : transform.forward;
 
-            photonView.RPC(nameof(Shot), RpcTarget.All, dir);
+            // Solo el que dispara detecta el impacto y avisa al modo de juego
+            bool hitPlayer = laser.ResolveShot(aimOrigin, aimDir, this, out Vector3 shotDir, out PlayerController target);
+
+            if (hitPlayer)
+            {
+                (gm.CurrentMode as LaserMode)?.LocalPlayerHit();
+
+                // Feedback: el jugador golpeado parpadea en blanco en TODOS los clientes
+                target.photonView.RPC(nameof(HitFlash), RpcTarget.All);
+            }
+
+            photonView.RPC(nameof(Shot), RpcTarget.All, shotDir);
         }
 
     }
@@ -280,6 +303,15 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     }
 
     [PunRPC]
+    private void HitFlash()
+    {
+        if (hitFlashMaterial == null || flashRenderers == null || flashRenderers.Length == 0) return;
+
+        if (flashRoutine != null) StopCoroutine(flashRoutine);
+        flashRoutine = StartCoroutine(HitFlashRoutine());
+    }
+
+    [PunRPC]
     private void PlayerDeath(int id)
     {
         if (!photonView.IsMine) return;
@@ -288,11 +320,65 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
     }
 
     #endregion
+
+    #region Hit feedback
+
+    // Guarda los renderers del modelo y sus materiales originales (solo mallas, no el láser ni partículas)
+    private void CacheFlashRenderers()
+    {
+        GameObject root = playerModel != null ? playerModel : gameObject;
+        var list = new List<Renderer>();
+
+        foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r is MeshRenderer || r is SkinnedMeshRenderer)
+                list.Add(r);
+        }
+
+        flashRenderers = list.ToArray();
+        originalMaterials = new Material[flashRenderers.Length][];
+
+        for (int i = 0; i < flashRenderers.Length; i++)
+        {
+            originalMaterials[i] = flashRenderers[i].sharedMaterials;
+        }
+    }
+
+    private void SetFlash(bool on)
+    {
+        for (int i = 0; i < flashRenderers.Length; i++)
+        {
+            if (flashRenderers[i] == null) continue;
+
+            if (on)
+            {
+                var mats = new Material[originalMaterials[i].Length];
+                for (int m = 0; m < mats.Length; m++) mats[m] = hitFlashMaterial;
+                flashRenderers[i].sharedMaterials = mats;
+            }
+            else
+            {
+                flashRenderers[i].sharedMaterials = originalMaterials[i];
+            }
+        }
+    }
+
+    private IEnumerator HitFlashRoutine()
+    {
+        SetFlash(true);
+        yield return new WaitForSecondsRealtime(hitFlashDuration); // realtime: no queda blanco si se pausa el juego
+        SetFlash(false);
+        flashRoutine = null;
+    }
+
+    #endregion
+
     #region Animation
 
     private void Awake()
     {
         animController = GetComponent<AnimationController>();
+        CacheFlashRenderers();
     }
 
 

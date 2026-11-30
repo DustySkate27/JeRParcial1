@@ -533,6 +533,8 @@ MonoBehaviour:
   userText: {fileID: 6038686186664777039}
   laser: {fileID: 8900009844167577269}
   attackCD: 0.2
+  hitFlashMaterial: {fileID: 2100000, guid: ff67e42ece696104b8a6169de6c413c8, type: 2}
+  hitFlashDuration: 0.1
 --- !u!114 &8027027230748801340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -686,6 +688,10 @@ PrefabInstance:
     - target: {fileID: 1325218469791672108, guid: 80716dde22a921146a67a1878bbcbdb8, type: 3}
       propertyPath: m_LocalPosition.z
       value: -0.132
+      objectReference: {fileID: 0}
+    - target: {fileID: 5355401159681089927, guid: 80716dde22a921146a67a1878bbcbdb8, type: 3}
+      propertyPath: playerLayer.m_Bits
+      value: 128
       objectReference: {fileID: 0}
     - target: {fileID: 6315383788929429090, guid: 80716dde22a921146a67a1878bbcbdb8, type: 3}
       propertyPath: m_LocalPosition.x

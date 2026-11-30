@@ -716,6 +716,10 @@ MonoBehaviour:
   - {fileID: 1565978062}
   dodgeballModeSpawners: []
   matchDuration: 10
+  laserDuration: 30
+  laserPoints: 0a000000070000000500000002000000
+  laserReturnDelay: 6
+  laserResultsText: {fileID: 1370638974}
   currentTime: 0
   parkourCountdown: 3
   parkourPoints: 0a000000070000000500000003000000
