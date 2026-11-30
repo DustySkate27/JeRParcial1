@@ -225,19 +225,19 @@ public class PlayerController : MonoBehaviourPunCallbacks, IPunObservable
         
         rb.linearVelocity = velocity;
 
-        if(velocity != Vector3.zero)
-        {
-            PlayRunAnimation();
-        }
-        else
-        {
-            PlayIdleAnimation();
-        }
+        //if(velocity != Vector3.zero)
+        //{
+        //    PlayRunAnimation();
+        //}
+        //else
+        //{
+        //    PlayIdleAnimation();
+        //}
     }
 
     public void Jump()
     {
-        PlayJumpAnimation();
+        //PlayJumpAnimation();
         rb.AddForce(Vector3.up * jumpForces, ForceMode.Impulse);
         jump = false;
     }
